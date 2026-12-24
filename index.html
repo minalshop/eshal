@@ -294,7 +294,7 @@ function shopData(){
 }
 function generate(){if(!jmGate())return;
   const s=shopData();
-  if(!s.items.length){toast("Pehle kuch products select karo");return}
+  if(!s.items.length){toast("Please select some products first");return}
   cart=[];$("cartCount").textContent=0;
   $("pvHead").style.background=s.color;$("pvName").textContent=s.name;
   $("pvTag").textContent=TAGS[s.niche];
@@ -306,11 +306,11 @@ function generate(){if(!jmGate())return;
 function addCart(i){cart.push(shopData().items[i]);$("cartCount").textContent=cart.length;toast("Added to cart 🛒")}
 function checkoutWA(){
   const s=shopData();
-  if(!cart.length){toast("Cart khali hai — pehle product add karo");return}
+  if(!cart.length){toast("Your cart is empty — add a product first");return}
   const lines=cart.map(p=>`• ${p.name} — ${s.cur}${p.price.toFixed(2)}`).join("\n");
   const total=cart.reduce((a,p)=>a+p.price,0);
   const num=(s.wa||"923266029308").replace(/[^0-9]/g,"");
-  window.open(`https://wa.me/${num}?text=${encodeURIComponent(`Assalam o Alaikum! I want to order from ${s.name}:\n${lines}\nTotal: ${s.cur}${total.toFixed(2)}`)}`,"_blank");
+  window.open(`https://wa.me/${num}?text=${encodeURIComponent(`Hello! I want to order from ${s.name}:\n${lines}\nTotal: ${s.cur}${total.toFixed(2)}`)}`,"_blank");
 }
 function shopHTML(s){
   const items=s.items.map(p=>`<div class="item"><div class="emo">${p.emo}</div><b>${p.name}</b><div class="price">${s.cur}${p.price.toFixed(2)}</div><button onclick="add('${p.name.replace(/'/g,"")}','${p.price}')">Add to Cart</button></div>`).join("");
@@ -319,16 +319,16 @@ function shopHTML(s){
 </body></html>`;
 }
 function downloadShop(){if(!jmGate())return;if(!jmPaid()){alert("Your products go live after payment. Please choose a plan, pay, and send payment proof on WhatsApp for activation.");document.getElementById("dashboard").scrollIntoView({behavior:"smooth"});jmTab("plan");return}
-  const s=shopData();if(!s.items.length){toast("Pehle shop generate karo");return}
+  const s=shopData();if(!s.items.length){toast("Please publish your shop first");return}
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([shopHTML(s)],{type:"text/html"}));
   a.download=s.name.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-shop.html";a.click();
-  toast("Shop download ho gayi ⬇");
+  toast("Shop downloaded ⬇");
 }
 function saveShop(){if(!jmGate())return;
-  const s=shopData();if(!s.items.length){toast("Pehle shop generate karo");return}
+  const s=shopData();if(!s.items.length){toast("Please publish your shop first");return}
   const all=JSON.parse(localStorage.getItem("jandMartShops")||"[]");all.push(s);
-  localStorage.setItem("jandMartShops",JSON.stringify(all));renderShops();toast("Shop save ho gayi 💾");
+  localStorage.setItem("jandMartShops",JSON.stringify(all));renderShops();toast("Shop saved 💾");
 }
 function renderShops(){
   const all=JSON.parse(localStorage.getItem("jandMartShops")||"[]");
@@ -438,7 +438,7 @@ jmAddProduct=function(){var n=document.getElementById("dpName").value.trim();var
 
 <script>
 function jmPaid(){var u=jmUser();return !!(u&&u.plan&&u.plan!=="trial"&&u.planUntil&&Date.now()<u.planUntil)}
-function jmActivate(){alert("Payment screenshot WhatsApp par bhejo. Payment verify hone ke baad tumhara plan hamari taraf se activate hoga aur products LIVE ho jayenge.");window.open("https://wa.me/923266029308?text=I%20have%20paid%20Jand%20Mart%20shop%20rent.%20My%20account%20email%20is%3A%20","_blank")}
+function jmActivate(){alert("Send your payment screenshot on WhatsApp. After payment verification, your plan will be activated and your products will go LIVE.");window.open("https://wa.me/923266029308?text=I%20have%20paid%20Jand%20Mart%20shop%20rent.%20My%20account%20email%20is%3A%20","_blank")}
 </script>
 
 <script>
