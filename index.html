@@ -228,6 +228,13 @@ footer{background:#002E25;color:#fff}
 <div class="actions"><a class="btn green" href="https://wa.me/923266029308?text=I%20want%20to%20activate%20my%20Jand%20Mart%20plan.%20My%20account%20email%20is%3A%20" target="_blank">Activate Plan on WhatsApp</a></div></div>
 </div></div></div></section>
 
+
+<section id="admin" style="display:none;padding-top:10px"><div class="wrap">
+<h2>👑 Jand Mart Admin</h2><p class="sub">All shop accounts — activate plans after payment verification, or close accounts with wrong products.</p>
+<div class="builder"><div class="actions"><button class="btn green" onclick="jmAdminLoad()">Refresh Accounts</button></div>
+<p id="adminMsg" style="font-weight:800;color:var(--navy);margin:10px 0"></p><div id="adminList"></div></div>
+</div></section>
+
 <section id="pricing"><div class="wrap">
 <h2>Simple Pricing</h2><p class="sub">First <b>10 days free</b>. After the trial, choose a plan. This is only your shop rent. We take <b>no commission</b> and have no share in your shop earnings — buyers pay you directly. Paid plans are activated manually after payment confirmation — message us on WhatsApp with your account email and payment screenshot.</p>
 <div class="plans">
@@ -355,10 +362,10 @@ async function jmAuth(mode){
   var created=Date.now();
   try{var lr=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key="+JM_FBKEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:d.idToken})});var ld=await lr.json();if(ld.users&&ld.users[0]&&ld.users[0].createdAt)created=+ld.users[0].createdAt;}catch(e2){}
   var old=jmUser();
-  var u={name:n||d.displayName||e.split("@")[0],email:e,uid:d.localId,created:created,plan:(old&&old.email===e?old.plan:"trial"),planUntil:(old&&old.email===e?old.planUntil:null)};
+  var u={name:n||d.displayName||e.split("@")[0],email:e,uid:d.localId,idToken:d.idToken,refreshToken:d.refreshToken,created:created,plan:(old&&old.email===e?old.plan:"trial"),planUntil:(old&&old.email===e?old.planUntil:null)};
   localStorage.setItem("jandmart_user",JSON.stringify(u));
   if(mode==="up")jmNotify("New Jand Mart account — "+e,{name:u.name,email:e,plan:"10-day free trial",date:new Date(created).toISOString(),uid:d.localId});
-  jmStatus(); alert(mode==="up"?"Account created! Your 10-day free trial has started.":"Welcome back!");
+  jmStatus(); if(window.jmSyncUser)jmSyncUser(); alert(mode==="up"?"Account created! Your 10-day free trial has started.":"Welcome back!");
   document.getElementById("builder").scrollIntoView({behavior:"smooth"});
  }catch(err){alert("Network error, try again")}}
 function jmLogout(){localStorage.removeItem("jandmart_user");jmStatus()}
@@ -431,6 +438,47 @@ jmAddProduct=function(){var n=document.getElementById("dpName").value.trim();var
 <script>
 function jmPaid(){var u=jmUser();return !!(u&&u.plan&&u.plan!=="trial"&&u.planUntil&&Date.now()<u.planUntil)}
 function jmActivate(){alert("Payment screenshot WhatsApp par bhejo. Payment verify hone ke baad tumhara plan hamari taraf se activate hoga aur products LIVE ho jayenge.");window.open("https://wa.me/923266029308?text=I%20have%20paid%20Jand%20Mart%20shop%20rent.%20My%20account%20email%20is%3A%20","_blank")}
+</script>
+
+<script>
+/* Jand Mart backend: Firestore jandmart_users */
+var JM_FS="https://firestore.googleapis.com/v1/projects/minal-creation/databases/(default)/documents";
+function jmFields(o){var f={};for(var k in o){var v=o[k];if(typeof v==="boolean")f[k]={booleanValue:v};else if(typeof v==="number")f[k]={integerValue:String(Math.round(v))};else f[k]={stringValue:String(v==null?"":v)}}return f}
+function jmUnfields(doc){var o={},f=(doc&&doc.fields)||{};for(var k in f){var v=f[k];o[k]=v.stringValue!==undefined?v.stringValue:(v.booleanValue!==undefined?v.booleanValue:(v.integerValue!==undefined?+v.integerValue:""))}return o}
+async function jmToken(){var u=jmUser();if(!u)return null;
+ try{var r=await fetch("https://securetoken.googleapis.com/v1/token?key="+JM_FBKEY,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(u.refreshToken||"")});
+ var d=await r.json();if(d.id_token){u.idToken=d.id_token;if(d.refresh_token)u.refreshToken=d.refresh_token;localStorage.setItem("jandmart_user",JSON.stringify(u));return d.id_token}}catch(e){}
+ return u.idToken||null}
+async function jmFs(method,path,body){var tok=await jmToken();var r=await fetch(JM_FS+path,{method:method,headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok},body:body?JSON.stringify(body):undefined});var d=null;try{d=await r.json()}catch(e){}return{status:r.status,data:d}}
+async function jmSyncUser(){var u=jmUser();if(!u||!u.uid)return;
+ var res=await jmFs("GET","/jandmart_users/"+u.uid);
+ if(res.status===404){await jmFs("PATCH","/jandmart_users/"+u.uid,{fields:jmFields({email:u.email,name:u.name,created:u.created,plan:"trial",planUntil:0,banned:false,shopName:"",productsJson:"[]",ordersJson:"[]",settingsJson:"{}"})});}
+ else if(res.status===200){var s=jmUnfields(res.data);u.plan=s.plan||"trial";u.planUntil=+s.planUntil||null;u.banned=!!s.banned;localStorage.setItem("jandmart_user",JSON.stringify(u));
+  try{var dash={products:JSON.parse(s.productsJson||"[]"),orders:JSON.parse(s.ordersJson||"[]"),settings:JSON.parse(s.settingsJson||"{}")};localStorage.setItem(jmKey(),JSON.stringify(dash))}catch(e){}}
+ jmStatus();if(typeof jmRenderDash==="function")jmRenderDash();jmAdminShow()}
+async function jmSyncDash(){var u=jmUser();if(!u||!u.uid)return;var d=jmDash();
+ await jmFs("PATCH","/jandmart_users/"+u.uid+"?updateMask.fieldPaths=productsJson&updateMask.fieldPaths=ordersJson&updateMask.fieldPaths=settingsJson&updateMask.fieldPaths=shopName",
+ {fields:jmFields({productsJson:JSON.stringify(d.products),ordersJson:JSON.stringify(d.orders),settingsJson:JSON.stringify(d.settings||{}),shopName:(d.settings&&d.settings.name)||""})})}
+var _jmSaveDashOrig=jmSaveDash;jmSaveDash=function(d){_jmSaveDashOrig(d);jmSyncDash()};
+function jmAdminShow(){var u=jmUser(),el=document.getElementById("admin");if(!el)return;
+ el.style.display=(u&&u.email.toLowerCase()==="abdulsallam0999@gmail.com")?"":"none";
+ if(el.style.display==="")jmAdminLoad()}
+async function jmAdminLoad(){var msg=document.getElementById("adminMsg"),list=document.getElementById("adminList");if(!list)return;msg.textContent="Loading accounts…";
+ var res=await jmFs("GET","/jandmart_users?pageSize=200");
+ if(res.status!==200){msg.textContent="Could not load accounts ("+res.status+"). Login again as admin.";return}
+ var docs=(res.data&&res.data.documents)||[];msg.textContent=docs.length+" shop account(s) total";
+ list.innerHTML=docs.map(function(doc){var s=jmUnfields(doc),uid=doc.name.split("/").pop();var prods=[];try{prods=JSON.parse(s.productsJson||"[]")}catch(e){}
+  return '<div class="rowItem"><span><b>'+(s.shopName||s.name||"")+'</b><br>'+s.email+'<br><small>Plan: '+s.plan+(s.planUntil?" until "+new Date(+s.planUntil).toLocaleDateString():"")+' • Products: '+prods.length+(prods.length?" ("+prods.map(function(x){return x.name}).join(", ")+")":"")+(s.banned?' • <b style="color:#DC2626">BANNED</b>':"")+'</small></span>'+
+  '<span><button class="btn ghost" onclick="jmAdminPlan(\''+uid+'\',\'monthly\',30)">$30 Month</button> <button class="btn ghost" onclick="jmAdminPlan(\''+uid+'\',\'6months\',180)">$200 6M</button> <button class="btn ghost" onclick="jmAdminPlan(\''+uid+'\',\'yearly\',365)">$500 Year</button> '+
+  '<button class="btn ghost" onclick="jmAdminBan(\''+uid+'\','+(!s.banned)+')">'+(s.banned?"Unban":"Ban")+'</button></span></div>'}).join("")||'<p>No accounts yet.</p>'}
+async function jmAdminPlan(uid,plan,days){if(!confirm("Activate "+plan+" for this account? Only after payment verification."))return;
+ var res=await jmFs("PATCH","/jandmart_users/"+uid+"?updateMask.fieldPaths=plan&updateMask.fieldPaths=planUntil&updateMask.fieldPaths=banned",{fields:jmFields({plan:plan,planUntil:Date.now()+days*86400000,banned:false})});
+ alert(res.status===200?"✅ Plan activated. Products are now LIVE.":"Failed ("+res.status+")");jmAdminLoad()}
+async function jmAdminBan(uid,ban){if(!confirm(ban?"Close this account?":"Reopen this account?"))return;
+ var res=await jmFs("PATCH","/jandmart_users/"+uid+"?updateMask.fieldPaths=banned",{fields:jmFields({banned:ban})});
+ alert(res.status===200?(ban?"Account closed.":"Account reopened."):"Failed ("+res.status+")");jmAdminLoad()}
+var _jmGate2=jmGate;jmGate=function(){var u=jmUser();if(u&&u.banned){alert("Your Jand Mart account has been closed for violating our product policy.");return false}return _jmGate2()};
+document.addEventListener("DOMContentLoaded",function(){jmSyncUser()});
 </script>
 </body>
 </html>
