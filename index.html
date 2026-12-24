@@ -187,8 +187,10 @@ footer b{color:#fff;font-size:20px}
 <div><label>Tagline</label><input id="dsTag" placeholder="Quality products, fast delivery"></div></div>
 <div class="actions"><button class="btn green" onclick="jmSaveSettings()">Save Settings</button></div>
 <p id="dsMsg" style="font-weight:800;color:var(--navy)"></p></div>
-<div id="tab-theme" style="display:none"><h3>Theme</h3><p style="color:var(--mut);margin:8px 0">Pick your brand colour, then generate your shop below to preview it.</p>
-<label>Brand colour</label><div class="swatches" id="dashSwatches"></div>
+<div id="tab-theme" style="display:none"><h3>Themes</h3><p style="color:var(--mut);margin:8px 0">Choose a theme for your shop. It applies to your preview and downloaded shop instantly.</p>
+<div id="themeGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0"></div>
+<p id="themeMsg" style="font-weight:800;color:var(--navy)"></p>
+<label>Or pick your own brand colour</label><div class="swatches" id="dashSwatches"></div>
 <div class="actions"><a class="btn" href="#builder">Preview My Shop</a></div></div>
 <div id="tab-plan" style="display:none"><h3>Plan &amp; Billing</h3><p id="planInfo" style="margin:10px 0;font-weight:800;color:var(--navy)"></p>
 <div class="statGrid"><div class="stat"><b>$0</b>10 days free trial</div><div class="stat"><b>$30</b>Monthly</div><div class="stat"><b>$200</b>6 months</div><div class="stat"><b>$500</b>Yearly</div></div>
@@ -249,7 +251,7 @@ $("margin").oninput=renderProducts;$("cur").onchange=renderProducts;
 function shopData(){
   const m=+$("margin").value;
   return{name:$("shopName").value.trim()||"My Shop",niche:$("niche").value,wa:$("wa").value.trim(),cur:$("cur").value,color,margin:m,
-  items:[...selected].map(i=>{const p=CATALOG[$("niche").value][i];return{emo:p[0],name:p[1],price:+(p[2]+m).toFixed(2)}})};
+  items:[...selected].map(i=>{const p=CATALOG[$("niche").value][i];return{emo:p[0],name:p[1],price:+(p[2]+m).toFixed(2)}}),theme:(window.JM_THEME||{name:"Classic",bg:"#F6F8FF",radius:"16px",font:"Arial,sans-serif"})};
 }
 function generate(){if(!jmGate())return;
   const s=shopData();
@@ -258,7 +260,7 @@ function generate(){if(!jmGate())return;
   $("pvHead").style.background=s.color;$("pvName").textContent=s.name;
   $("pvTag").textContent=TAGS[s.niche];
   $("pvGrid").innerHTML=s.items.map((p,i)=>`<div class="pvItem"><div class="emo">${p.emo}</div><b>${p.name}</b><div style="color:#16A34A;font-weight:900;margin:5px 0">${s.cur}${p.price.toFixed(2)}</div><button style="background:${s.color}" onclick="addCart(${i})">Add to Cart</button></div>`).join("");
-  $("previewBox").style.display="block";$("dlBtn").style.display="";$("saveBtn").style.display="";
+  $("previewBox").style.display="block";$("previewBox").style.background=s.theme?s.theme.bg:"#fff";$("dlBtn").style.display="";$("saveBtn").style.display="";
   $("previewBox").scrollIntoView({behavior:"smooth"});
   toast("Your shop is ready 🎉");try{var _u=jmUser();if(_u)jmNotify("Jand Mart shop created — "+shopData().name,{email:_u.email,shop:shopData().name,niche:shopData().niche,date:new Date().toISOString()})}catch(e){}
 }
@@ -274,7 +276,7 @@ function checkoutWA(){
 function shopHTML(s){
   const items=s.items.map(p=>`<div class="item"><div class="emo">${p.emo}</div><b>${p.name}</b><div class="price">${s.cur}${p.price.toFixed(2)}</div><button onclick="add('${p.name.replace(/'/g,"")}','${p.price}')">Add to Cart</button></div>`).join("");
   const num=(s.wa||"923266029308").replace(/[^0-9]/g,"");
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${s.name}</title><style>*{margin:0;box-sizing:border-box;font-family:Arial,sans-serif}body{background:#F6F8FF}header{background:${s.color};color:#fff;padding:18px 22px;font-size:24px;font-weight:900;display:flex;justify-content:space-between}.hero{text-align:center;padding:36px 20px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;max-width:1000px;margin:auto;padding:20px}.item{background:#fff;border-radius:16px;padding:18px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.07)}.emo{font-size:44px}.price{color:#16A34A;font-weight:900;margin:7px 0}button{background:${s.color};color:#fff;border:0;padding:10px 18px;border-radius:10px;font-weight:800;cursor:pointer}.order{display:block;max-width:1000px;margin:10px auto 40px;width:calc(100% - 40px);background:#16A34A;padding:16px;font-size:17px}footer{text-align:center;color:#5B6B82;padding:24px}</style></head><body><header><span>${s.name}</span><span>🛒 <span id="c">0</span></span></header><div class="hero"><h1>${TAGS[s.niche]}</h1><p>Quality products • Fast delivery • Order on WhatsApp</p></div><div class="grid">${items}</div><button class="order" onclick="order()">Order on WhatsApp</button><footer>© ${s.name} • Powered by Jand Mart</footer><script>let cart=[];function add(n,p){cart.push([n,+p]);document.getElementById('c').textContent=cart.length}function order(){if(!cart.length){alert('Cart is empty');return}let t=cart.reduce((a,x)=>a+x[1],0);let msg='I want to order from ${s.name}:\\n'+cart.map(x=>'• '+x[0]+' — ${s.cur}'+x[1].toFixed(2)).join('\\n')+'\\nTotal: ${s.cur}'+t.toFixed(2);window.open('https://wa.me/${num}?text='+encodeURIComponent(msg),'_blank')}<\/script>
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${s.name}</title><style>*{margin:0;box-sizing:border-box;font-family:${s.theme?s.theme.font:"Arial,sans-serif"}}body{background:${s.theme?s.theme.bg:"#F6F8FF"}}header{background:${s.color};color:#fff;padding:18px 22px;font-size:24px;font-weight:900;display:flex;justify-content:space-between}.hero{text-align:center;padding:36px 20px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;max-width:1000px;margin:auto;padding:20px}.item{background:#fff;border-radius:${s.theme?s.theme.radius:"16px"};padding:18px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.07)}.emo{font-size:44px}.price{color:#16A34A;font-weight:900;margin:7px 0}button{background:${s.color};color:#fff;border:0;padding:10px 18px;border-radius:10px;font-weight:800;cursor:pointer}.order{display:block;max-width:1000px;margin:10px auto 40px;width:calc(100% - 40px);background:#16A34A;padding:16px;font-size:17px}footer{text-align:center;color:#5B6B82;padding:24px}</style></head><body><header><span>${s.name}</span><span>🛒 <span id="c">0</span></span></header><div class="hero"><h1>${TAGS[s.niche]}</h1><p>Quality products • Fast delivery • Order on WhatsApp</p></div><div class="grid">${items}</div><button class="order" onclick="order()">Order on WhatsApp</button><footer>© ${s.name} • Powered by Jand Mart</footer><script>let cart=[];function add(n,p){cart.push([n,+p]);document.getElementById('c').textContent=cart.length}function order(){if(!cart.length){alert('Cart is empty');return}let t=cart.reduce((a,x)=>a+x[1],0);let msg='I want to order from ${s.name}:\\n'+cart.map(x=>'• '+x[0]+' — ${s.cur}'+x[1].toFixed(2)).join('\\n')+'\\nTotal: ${s.cur}'+t.toFixed(2);window.open('https://wa.me/${num}?text='+encodeURIComponent(msg),'_blank')}<\/script>
 </body></html>`;
 }
 function downloadShop(){if(!jmGate())return;
@@ -360,6 +362,39 @@ function jmSaveSettings(){if(!jmGate())return;var d=jmDash();d.settings={name:do
  if(d.settings.name)document.getElementById("shopName").value=d.settings.name;if(d.settings.wa)document.getElementById("wa").value=d.settings.wa;document.getElementById("cur").value=d.settings.cur;renderProducts();
  document.getElementById("dsMsg").textContent="✅ Settings saved."}
 document.addEventListener("DOMContentLoaded",jmRenderDash);
+</script>
+
+<script>
+var JM_THEMES=[
+{name:"Classic Navy",color:"#062A5E",bg:"#F6F8FF",radius:"16px",font:"Arial,sans-serif"},
+{name:"Royal Purple",color:"#7C3AED",bg:"#F5F0FF",radius:"20px",font:"Georgia,serif"},
+{name:"Pink Beauty",color:"#EC4899",bg:"#FFF0F7",radius:"24px",font:"Verdana,sans-serif"},
+{name:"Fresh Green",color:"#16A34A",bg:"#EFFDF3",radius:"14px",font:"Arial,sans-serif"},
+{name:"Orange Sale",color:"#F59E0B",bg:"#FFF7E6",radius:"10px",font:"Arial Black,Arial,sans-serif"},
+{name:"Dark Black",color:"#111827",bg:"#E5E7EB",radius:"8px",font:"Helvetica,Arial,sans-serif"},
+{name:"Bold Red",color:"#DC2626",bg:"#FFF1F1",radius:"12px",font:"Arial,sans-serif"},
+{name:"Teal Ocean",color:"#0891B2",bg:"#ECFEFF",radius:"18px",font:"Trebuchet MS,Arial,sans-serif"}];
+window.JM_THEME=JM_THEMES[0];
+try{var _savedTheme=localStorage.getItem("jm_theme");if(_savedTheme){var _st=JM_THEMES.filter(function(x){return x.name===_savedTheme})[0];if(_st){window.JM_THEME=_st;color=_st.color}}}catch(e){}
+function jmApplyTheme(i){if(!jmGate())return;var th=JM_THEMES[i];window.JM_THEME=th;color=th.color;localStorage.setItem("jm_theme",th.name);
+ document.getElementById("themeMsg").textContent="✅ Theme applied: "+th.name+". Now generate your shop below to preview.";
+ if(typeof renderProducts==="function")renderProducts();jmRenderThemes()}
+function jmRenderThemes(){var g=document.getElementById("themeGrid");if(!g)return;
+ g.innerHTML=JM_THEMES.map(function(th,i){var on=window.JM_THEME&&window.JM_THEME.name===th.name;
+ return '<div style="border:3px solid '+(on?th.color:"#E5E7EB")+';border-radius:16px;overflow:hidden;background:'+th.bg+'"><div style="background:'+th.color+';color:#fff;padding:14px;font-weight:900;font-family:'+th.font+'">My Shop</div><div style="padding:12px"><b>'+th.name+'</b><br><button class="btn '+(on?"green":"ghost")+'" style="margin-top:10px;width:100%" onclick="jmApplyTheme('+i+')">'+(on?"✓ Applied":"Apply Theme")+'</button></div></div>'}).join("")}
+document.addEventListener("DOMContentLoaded",jmRenderThemes);
+/* Moderation: banned accounts + prohibited products */
+var JM_BANNED_EMAILS=[];
+var JM_BANNED_WORDS=["cocaine","heroin","meth","marijuana","cannabis","opium","gun","pistol","rifle","weapon","bomb","explosive","fake id","passport copy","stolen","hacked account","credit card dump","counterfeit money","porn","adult video","sex toy","vape juice","nicotine"];
+function jmBannedCheck(text){var low=(""+text).toLowerCase();for(var i=0;i<JM_BANNED_WORDS.length;i++){if(low.indexOf(JM_BANNED_WORDS[i])>-1)return JM_BANNED_WORDS[i]}return null}
+var _jmGateOrig=jmGate;
+jmGate=function(){var u=jmUser();if(u&&JM_BANNED_EMAILS.indexOf(u.email.toLowerCase())>-1){alert("Your Jand Mart account has been closed for violating our product policy.");return false}return _jmGateOrig()};
+var _jmAddProductOrig=jmAddProduct;
+jmAddProduct=function(){var n=document.getElementById("dpName").value.trim();var bad=jmBannedCheck(n);
+ if(bad){var u=jmUser();jmNotify("⚠️ Jand Mart prohibited product blocked — "+(u?u.email:""),{email:u?u.email:"",product:n,blocked_word:bad,date:new Date().toISOString()});
+ alert("This product is not allowed on Jand Mart. Prohibited products can close your account.");return}
+ _jmAddProductOrig();
+ var u2=jmUser();jmNotify("Jand Mart product added — "+n,{email:u2?u2.email:"",product:n,date:new Date().toISOString()})};
 </script>
 </body>
 </html>
