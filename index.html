@@ -77,6 +77,32 @@ footer b{color:#fff;font-size:20px}
 .stat{background:#F6F8FF;border-radius:14px;padding:16px}.stat b{font-size:26px;color:var(--navy);display:block}
 .rowItem{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#F6F8FF;border-radius:12px;padding:12px;margin:8px 0;flex-wrap:wrap}
 @media(max-width:700px){.dash{grid-template-columns:1fr}.dashSide{display:flex;flex-wrap:wrap}.dashSide button{width:auto}}
+
+/* Shopify-style theme */
+:root{--navy:#002E25;--green:#008060;--mut:#6D7175}
+body{background:#F6F6F7;color:#202223;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+header{background:#002E25}
+.logo{color:#fff}.logo span{color:#95BF47}
+nav a{color:#fff}
+.hero{background:linear-gradient(135deg,#002E25,#004C3F);color:#fff;padding:70px 0}
+.hero h1{color:#fff}.hero h1 em{color:#95BF47}.hero p{color:#D9E8E0}
+.btn{background:#008060;border-radius:8px;box-shadow:none}
+.btn.green{background:#008060}.btn.ghost{background:#fff;color:#008060;border:1px solid #BABFC3}
+.badges span{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25)}
+section{background:transparent}
+.card,.builder,.plan{background:#fff;border:1px solid #E1E3E5;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.num{background:#008060}
+input,select{border:1px solid #BABFC3;border-radius:8px;background:#fff}
+input:focus,select:focus{outline:2px solid #008060;border-color:#008060}
+.dash{border:1px solid #E1E3E5;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.dashSide{background:#F6F6F7;border-right:1px solid #E1E3E5}
+.dashSide button{color:#202223;border-radius:8px}
+.dashSide button.on,.dashSide button:hover{background:#EDEEEF;color:#002E25}
+.stat{background:#F6F6F7;border:1px solid #E1E3E5}.stat b{color:#002E25}
+.rowItem{background:#F6F6F7;border:1px solid #E1E3E5}
+.plan.hot{border:2px solid #008060}
+.price{color:#002E25}
+footer{background:#002E25;color:#fff}
 </style>
 </head>
 <body>
@@ -87,18 +113,18 @@ footer b{color:#fff;font-size:20px}
 </div></header>
 
 <div class="hero"><div class="wrap">
-<h1>Build Your Own Online Shop<br>in <em>Minutes</em> — No Coding</h1>
-<p>Pick a niche, choose winning products, set your profit and launch your store. We give you the shop, the product catalogue and the tools — you keep your earnings.</p>
-<a class="btn green" href="#builder">Create My Shop Now</a>
+<h1>Start your business<br>with <em>Jand Mart</em></h1>
+<p>Create your account, name your store, add products, customize your theme and publish — just like Shopify, with our own rates. First 10 days free.</p>
+<a class="btn green" href="#builder">Start free trial</a>
 <div class="badges"><span>✓ 10 days free trial</span><span>✓ No coding</span><span>✓ Ready products</span><span>✓ Your profit, your payout</span></div>
 </div></div>
 
 <section id="how"><div class="wrap">
-<h2>How It Works</h2><p class="sub">Three simple steps and your shop is ready to share with customers.</p>
+<h2>How It Works</h2><p class="sub">The Shopify way — account, store, products, theme, publish.</p>
 <div class="steps">
-<div class="card"><div class="num">1</div><h3>Choose your niche</h3><p>Pets, home, beauty, tech, fashion or fitness. Name your shop and pick your brand colour.</p></div>
-<div class="card"><div class="num">2</div><h3>Add products &amp; profit</h3><p>Select ready products from our catalogue and set your profit margin. Selling prices update instantly.</p></div>
-<div class="card"><div class="num">3</div><h3>Launch &amp; sell</h3><p>Preview your shop, download it as your own website file, share it everywhere and take orders on WhatsApp.</p></div>
+<div class="card"><div class="num">1</div><h3>1. Create account &amp; name your store</h3><p>Sign up with your email, start your 10-day free trial and name your shop.</p></div>
+<div class="card"><div class="num">2</div><h3>2. Add products</h3><p>Add your own products in the dashboard, or select ready products and set your profit.</p></div>
+<div class="card"><div class="num">3</div><h3>3. Customize theme &amp; publish</h3><p>Pick a theme, preview your store, publish/download it and take orders on WhatsApp.</p></div>
 </div></div></section>
 
 
@@ -117,7 +143,7 @@ footer b{color:#fff;font-size:20px}
 <p id="accStatus" style="margin-top:14px;font-weight:800;color:var(--navy)"></p>
 </div></div></section>
 <section id="builder" style="padding-top:10px"><div class="wrap">
-<h2>Build Your Shop</h2><p class="sub">Fill this in — your live shop preview appears below.</p>
+<h2>Customize &amp; Publish Your Shop</h2><p class="sub">Like Shopify: set up your store, preview it live, then publish.</p>
 <div class="builder">
 <div class="grid">
 <div><label>Shop name</label><input id="shopName" placeholder="e.g. Happy Paws Store" maxlength="40"></div>
@@ -135,8 +161,8 @@ footer b{color:#fff;font-size:20px}
 <label>Choose products (tap to add)</label>
 <div class="products" id="products"></div>
 <div class="actions">
-<button class="btn" onclick="generate()">🚀 Generate My Shop</button>
-<button class="btn green" id="dlBtn" style="display:none" onclick="downloadShop()">⬇ Download My Shop Website</button>
+<button class="btn" onclick="generate()">🚀 Publish My Shop</button>
+<button class="btn green" id="dlBtn" style="display:none" onclick="downloadShop()">⬇ Download Published Shop</button>
 <button class="btn ghost" id="saveBtn" style="display:none" onclick="saveShop()">💾 Save Shop</button>
 </div>
 <div id="previewBox">
