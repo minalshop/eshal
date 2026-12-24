@@ -130,10 +130,9 @@ footer{background:#002E25;color:#fff}
 
 
 <section id="account" style="padding-top:10px"><div class="wrap">
-<h2>Create Your Account</h2><p class="sub">Create a free account first. You get <b>10 days free trial</b> — after that, choose a plan below to continue.</p>
+<h2>Create Account — Simple</h2><p class="sub"><b>Step 1:</b> Email + password likho, account ban jayega. <b>Step 2:</b> Apni shop ka naam likho. <b>Step 3:</b> Products khud select karo aur Publish dabao. <b>10 days free trial.</b></p>
 <div class="builder"><div class="grid">
-<div><label>Your name</label><input id="accName" placeholder="Your name"></div>
-<div><label>Email</label><input id="accEmail" type="email" placeholder="you@example.com"></div>
+<input id="accName" type="hidden"><div><label>Email</label><input id="accEmail" type="email" placeholder="you@example.com"></div>
 <div><label>Password</label><input id="accPass" type="password" placeholder="Minimum 6 characters"></div>
 </div>
 <div class="actions">
@@ -159,7 +158,7 @@ footer{background:#002E25;color:#fff}
 <div class="swatches" id="swatches"></div>
 <label>Your profit per product: <span id="marginVal">$10</span></label>
 <input type="range" id="margin" min="2" max="30" value="10">
-<label>Choose products (tap to add)</label>
+<label>Step 3 — Choose your products yourself (tap to add/remove)</label><div class="actions"><button class="btn ghost" onclick="selectAllProducts(true)">Select All</button><button class="btn ghost" onclick="selectAllProducts(false)">Clear All</button></div>
 <div class="products" id="products"></div>
 <div class="actions">
 <button class="btn" onclick="generate()">🚀 Publish My Shop</button>
@@ -279,7 +278,7 @@ const $=id=>document.getElementById(id);
 function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",2600)}
 COLORS.forEach((c,i)=>{const d=document.createElement("div");d.className="sw"+(i===1?" on":"");d.style.background=c;d.onclick=()=>{color=c;document.querySelectorAll(".sw").forEach(s=>s.classList.remove("on"));d.classList.add("on")};$("swatches").appendChild(d)});
 function money(v){return $("cur").value+v.toFixed(2)}
-function renderProducts(){
+function selectAllProducts(on){document.querySelectorAll(".prod").forEach(e=>e.classList.toggle("sel",on));updatePreview()} function renderProducts(){
   const list=CATALOG[$("niche").value],m=+$("margin").value;
   $("marginVal").textContent=money(m);
   $("products").innerHTML=list.map((p,i)=>`<div class="prod ${selected.has(i)?"on":""}" onclick="toggle(${i})"><div class="emo">${p[0]}</div><b>${p[1]}</b><small>Cost ${money(p[2])}</small><div class="sell">Sell ${money(p[2]+m)}</div></div>`).join("");
