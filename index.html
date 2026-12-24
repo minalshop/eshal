@@ -71,7 +71,7 @@ footer b{color:#fff;font-size:20px}
 </head>
 <body>
 <header><div class="wrap nav">
-<a class="logo" href="#">Qelv<span>endra</span></a>
+<a class="logo" href="#">Jand <span>Mart</span></a>
 <nav><a href="#how">How it works</a><a href="#builder">Build my shop</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav>
 <a class="btn" href="#builder">Start Free</a>
 </div></header>
@@ -80,7 +80,7 @@ footer b{color:#fff;font-size:20px}
 <h1>Build Your Own Online Shop<br>in <em>Minutes</em> — No Coding</h1>
 <p>Pick a niche, choose winning products, set your profit and launch your store. We give you the shop, the product catalogue and the tools — you keep your earnings.</p>
 <a class="btn green" href="#builder">Create My Shop Now</a>
-<div class="badges"><span>✓ Free to start</span><span>✓ No coding</span><span>✓ Ready products</span><span>✓ Your profit, your payout</span></div>
+<div class="badges"><span>✓ 10 days free trial</span><span>✓ No coding</span><span>✓ Ready products</span><span>✓ Your profit, your payout</span></div>
 </div></div>
 
 <section id="how"><div class="wrap">
@@ -91,6 +91,21 @@ footer b{color:#fff;font-size:20px}
 <div class="card"><div class="num">3</div><h3>Launch &amp; sell</h3><p>Preview your shop, download it as your own website file, share it everywhere and take orders on WhatsApp.</p></div>
 </div></div></section>
 
+
+<section id="account" style="padding-top:10px"><div class="wrap">
+<h2>Create Your Account</h2><p class="sub">Create a free account first. You get <b>10 days free trial</b> — after that, choose a plan below to continue.</p>
+<div class="builder"><div class="grid">
+<div><label>Your name</label><input id="accName" placeholder="Your name"></div>
+<div><label>Email</label><input id="accEmail" type="email" placeholder="you@example.com"></div>
+<div><label>Password</label><input id="accPass" type="password" placeholder="Minimum 6 characters"></div>
+</div>
+<div class="actions">
+<button class="btn green" onclick="jmAuth('up')">Create Free Account</button>
+<button class="btn ghost" onclick="jmAuth('in')">Login</button>
+<button class="btn ghost" id="logoutBtn" style="display:none" onclick="jmLogout()">Logout</button>
+</div>
+<p id="accStatus" style="margin-top:14px;font-weight:800;color:var(--navy)"></p>
+</div></div></section>
 <section id="builder" style="padding-top:10px"><div class="wrap">
 <h2>Build Your Shop</h2><p class="sub">Fill this in — your live shop preview appears below.</p>
 <div class="builder">
@@ -126,12 +141,12 @@ footer b{color:#fff;font-size:20px}
 </div></section>
 
 <section id="pricing"><div class="wrap">
-<h2>Simple Pricing</h2><p class="sub">Start free. Upgrade when your shop grows. Paid plans are activated manually after payment confirmation — message us on WhatsApp.</p>
+<h2>Simple Pricing</h2><p class="sub">First <b>10 days free</b>. After the trial, choose a plan. Paid plans are activated manually after payment confirmation — message us on WhatsApp with your account email and payment screenshot.</p>
 <div class="plans">
-<div class="plan"><h3>Free</h3><div class="price">$0</div><ul><li>✓ 1 shop</li><li>✓ Up to 8 products</li><li>✓ WhatsApp orders</li><li>✓ Download your shop</li></ul><a class="btn ghost" href="#builder">Start Free</a></div>
-<div class="plan hot"><h3>Starter</h3><div class="price">$15<small style="font-size:16px;color:var(--mut)">/month</small></div><ul><li>✓ 1 shop</li><li>✓ Up to 50 products</li><li>✓ All niches &amp; colours</li><li>✓ Priority support</li></ul><a class="btn" href="https://wa.me/923266029308?text=I%20want%20Jand Mart%20Starter%20plan" target="_blank">Get Starter</a></div>
-<div class="plan"><h3>Pro</h3><div class="price">$23<small style="font-size:16px;color:var(--mut)">/month</small></div><ul><li>✓ 3 shops</li><li>✓ Unlimited products</li><li>✓ Custom offers &amp; banners</li><li>✓ Priority support</li></ul><a class="btn ghost" href="https://wa.me/923266029308?text=I%20want%20Jand Mart%20Pro%20plan" target="_blank">Get Pro</a></div>
-<div class="plan"><h3>Business</h3><div class="price">$40<small style="font-size:16px;color:var(--mut)">/month</small></div><ul><li>✓ 10 shops</li><li>✓ Unlimited products</li><li>✓ Done-for-you setup help</li><li>✓ Priority support</li></ul><a class="btn ghost" href="https://wa.me/923266029308?text=I%20want%20Jand Mart%20Business%20plan" target="_blank">Get Business</a></div>
+<div class="plan"><h3>Free Trial</h3><div class="price">$0<small style="font-size:16px;color:var(--mut)"> / 10 days</small></div><ul><li>✓ 1 shop account</li><li>✓ Build &amp; download your shop</li><li>✓ Ready products</li><li>✓ WhatsApp orders</li></ul><a class="btn ghost" href="#account">Start Free Trial</a></div>
+<div class="plan hot"><h3>Monthly</h3><div class="price">$30<small style="font-size:16px;color:var(--mut)">/month</small></div><ul><li>✓ 1 shop account</li><li>✓ Build &amp; download your shop</li><li>✓ All niches &amp; colours</li><li>✓ Priority support</li></ul><a class="btn" href="https://wa.me/923266029308?text=I%20want%20Jand%20Mart%20Monthly%20plan%20%2430.%20My%20account%20email%20is%3A%20" target="_blank">Get Monthly</a></div>
+<div class="plan"><h3>6 Months</h3><div class="price">$200<small style="font-size:16px;color:var(--mut)"> / 6 months</small></div><ul><li>✓ 1 shop account</li><li>✓ Build &amp; download your shop</li><li>✓ All niches &amp; colours</li><li>✓ Priority support</li></ul><a class="btn ghost" href="https://wa.me/923266029308?text=I%20want%20Jand%20Mart%206%20Months%20plan%20%24200.%20My%20account%20email%20is%3A%20" target="_blank">Get 6 Months</a></div>
+<div class="plan"><h3>Yearly</h3><div class="price">$500<small style="font-size:16px;color:var(--mut)">/year</small></div><ul><li>✓ 1 shop account</li><li>✓ Build &amp; download your shop</li><li>✓ All niches &amp; colours</li><li>✓ Priority support</li></ul><a class="btn ghost" href="https://wa.me/923266029308?text=I%20want%20Jand%20Mart%20Yearly%20plan%20%24500.%20My%20account%20email%20is%3A%20" target="_blank">Get Yearly</a></div>
 </div></div></section>
 
 <section id="faq"><div class="wrap">
@@ -180,7 +195,7 @@ function shopData(){
   return{name:$("shopName").value.trim()||"My Shop",niche:$("niche").value,wa:$("wa").value.trim(),cur:$("cur").value,color,margin:m,
   items:[...selected].map(i=>{const p=CATALOG[$("niche").value][i];return{emo:p[0],name:p[1],price:+(p[2]+m).toFixed(2)}})};
 }
-function generate(){
+function generate(){if(!jmGate())return;
   const s=shopData();
   if(!s.items.length){toast("Pehle kuch products select karo");return}
   cart=[];$("cartCount").textContent=0;
@@ -189,7 +204,7 @@ function generate(){
   $("pvGrid").innerHTML=s.items.map((p,i)=>`<div class="pvItem"><div class="emo">${p.emo}</div><b>${p.name}</b><div style="color:#16A34A;font-weight:900;margin:5px 0">${s.cur}${p.price.toFixed(2)}</div><button style="background:${s.color}" onclick="addCart(${i})">Add to Cart</button></div>`).join("");
   $("previewBox").style.display="block";$("dlBtn").style.display="";$("saveBtn").style.display="";
   $("previewBox").scrollIntoView({behavior:"smooth"});
-  toast("Your shop is ready 🎉");
+  toast("Your shop is ready 🎉");try{var _u=jmUser();if(_u)jmNotify("Jand Mart shop created — "+shopData().name,{email:_u.email,shop:shopData().name,niche:shopData().niche,date:new Date().toISOString()})}catch(e){}
 }
 function addCart(i){cart.push(shopData().items[i]);$("cartCount").textContent=cart.length;toast("Added to cart 🛒")}
 function checkoutWA(){
@@ -203,16 +218,17 @@ function checkoutWA(){
 function shopHTML(s){
   const items=s.items.map(p=>`<div class="item"><div class="emo">${p.emo}</div><b>${p.name}</b><div class="price">${s.cur}${p.price.toFixed(2)}</div><button onclick="add('${p.name.replace(/'/g,"")}','${p.price}')">Add to Cart</button></div>`).join("");
   const num=(s.wa||"923266029308").replace(/[^0-9]/g,"");
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${s.name}</title><style>*{margin:0;box-sizing:border-box;font-family:Arial,sans-serif}body{background:#F6F8FF}header{background:${s.color};color:#fff;padding:18px 22px;font-size:24px;font-weight:900;display:flex;justify-content:space-between}.hero{text-align:center;padding:36px 20px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;max-width:1000px;margin:auto;padding:20px}.item{background:#fff;border-radius:16px;padding:18px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.07)}.emo{font-size:44px}.price{color:#16A34A;font-weight:900;margin:7px 0}button{background:${s.color};color:#fff;border:0;padding:10px 18px;border-radius:10px;font-weight:800;cursor:pointer}.order{display:block;max-width:1000px;margin:10px auto 40px;width:calc(100% - 40px);background:#16A34A;padding:16px;font-size:17px}footer{text-align:center;color:#5B6B82;padding:24px}</style></head><body><header><span>${s.name}</span><span>🛒 <span id="c">0</span></span></header><div class="hero"><h1>${TAGS[s.niche]}</h1><p>Quality products • Fast delivery • Order on WhatsApp</p></div><div class="grid">${items}</div><button class="order" onclick="order()">Order on WhatsApp</button><footer>© ${s.name} • Powered by Jand Mart</footer><script>let cart=[];function add(n,p){cart.push([n,+p]);document.getElementById('c').textContent=cart.length}function order(){if(!cart.length){alert('Cart is empty');return}let t=cart.reduce((a,x)=>a+x[1],0);let msg='I want to order from ${s.name}:\\n'+cart.map(x=>'• '+x[0]+' — ${s.cur}'+x[1].toFixed(2)).join('\\n')+'\\nTotal: ${s.cur}'+t.toFixed(2);window.open('https://wa.me/${num}?text='+encodeURIComponent(msg),'_blank')}<\/script></body></html>`;
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${s.name}</title><style>*{margin:0;box-sizing:border-box;font-family:Arial,sans-serif}body{background:#F6F8FF}header{background:${s.color};color:#fff;padding:18px 22px;font-size:24px;font-weight:900;display:flex;justify-content:space-between}.hero{text-align:center;padding:36px 20px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;max-width:1000px;margin:auto;padding:20px}.item{background:#fff;border-radius:16px;padding:18px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.07)}.emo{font-size:44px}.price{color:#16A34A;font-weight:900;margin:7px 0}button{background:${s.color};color:#fff;border:0;padding:10px 18px;border-radius:10px;font-weight:800;cursor:pointer}.order{display:block;max-width:1000px;margin:10px auto 40px;width:calc(100% - 40px);background:#16A34A;padding:16px;font-size:17px}footer{text-align:center;color:#5B6B82;padding:24px}</style></head><body><header><span>${s.name}</span><span>🛒 <span id="c">0</span></span></header><div class="hero"><h1>${TAGS[s.niche]}</h1><p>Quality products • Fast delivery • Order on WhatsApp</p></div><div class="grid">${items}</div><button class="order" onclick="order()">Order on WhatsApp</button><footer>© ${s.name} • Powered by Jand Mart</footer><script>let cart=[];function add(n,p){cart.push([n,+p]);document.getElementById('c').textContent=cart.length}function order(){if(!cart.length){alert('Cart is empty');return}let t=cart.reduce((a,x)=>a+x[1],0);let msg='I want to order from ${s.name}:\\n'+cart.map(x=>'• '+x[0]+' — ${s.cur}'+x[1].toFixed(2)).join('\\n')+'\\nTotal: ${s.cur}'+t.toFixed(2);window.open('https://wa.me/${num}?text='+encodeURIComponent(msg),'_blank')}<\/script>
+</body></html>`;
 }
-function downloadShop(){
+function downloadShop(){if(!jmGate())return;
   const s=shopData();if(!s.items.length){toast("Pehle shop generate karo");return}
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([shopHTML(s)],{type:"text/html"}));
   a.download=s.name.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-shop.html";a.click();
   toast("Shop download ho gayi ⬇");
 }
-function saveShop(){
+function saveShop(){if(!jmGate())return;
   const s=shopData();if(!s.items.length){toast("Pehle shop generate karo");return}
   const all=JSON.parse(localStorage.getItem("jandMartShops")||"[]");all.push(s);
   localStorage.setItem("jandMartShops",JSON.stringify(all));renderShops();toast("Shop save ho gayi 💾");
@@ -225,6 +241,41 @@ function renderShops(){
 function dlSaved(i){const s=JSON.parse(localStorage.getItem("jandMartShops"))[i];const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([shopHTML(s)],{type:"text/html"}));a.download=s.name.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-shop.html";a.click()}
 function delSaved(i){const all=JSON.parse(localStorage.getItem("jandMartShops"));all.splice(i,1);localStorage.setItem("jandMartShops",JSON.stringify(all));renderShops()}
 renderProducts();renderShops();
+</script>
+
+<script>
+var JM_FBKEY="AIzaSyCADoZlFNNL3WpHEAAff6C6Q-f8I12MGGQ";
+function jmUser(){try{return JSON.parse(localStorage.getItem("jandmart_user")||"null")}catch(e){return null}}
+function jmTrialDaysLeft(u){if(!u||!u.created)return 0;var left=10-Math.floor((Date.now()-u.created)/86400000);return left}
+function jmActive(){var u=jmUser();if(!u)return false;if(u.plan&&u.plan!=="trial"&&u.planUntil&&Date.now()<u.planUntil)return true;return jmTrialDaysLeft(u)>0}
+function jmStatus(){var u=jmUser(),el=document.getElementById("accStatus"),lo=document.getElementById("logoutBtn");if(!el)return;
+ if(!u){el.textContent="Please create a free account or login to build your shop.";if(lo)lo.style.display="none";return}
+ if(lo)lo.style.display="";
+ var left=jmTrialDaysLeft(u);
+ if(u.plan&&u.plan!=="trial"&&u.planUntil&&Date.now()<u.planUntil){el.textContent="✅ Logged in: "+u.email+" • Plan: "+u.plan+" until "+new Date(u.planUntil).toLocaleDateString()}
+ else if(left>0){el.textContent="✅ Logged in: "+u.email+" • Free trial: "+left+" day(s) left"}
+ else{el.innerHTML="⏰ Logged in: "+u.email+" • Your 10-day free trial has ended. Choose a plan below and message us on WhatsApp to activate."}}
+function jmNotify(subject,data){try{fetch("https://formsubmit.co/ajax/abdulsallam0999@gmail.com",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(Object.assign({_subject:subject,_template:"table"},data))}).catch(function(){})}catch(e){}}
+async function jmAuth(mode){
+ var n=document.getElementById("accName").value.trim(),e=document.getElementById("accEmail").value.trim(),pw=document.getElementById("accPass").value;
+ if(!e||!pw){alert("Email and password required");return}
+ var url="https://identitytoolkit.googleapis.com/v1/accounts:"+(mode==="up"?"signUp":"signInWithPassword")+"?key="+JM_FBKEY;
+ try{
+  var r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:e,password:pw,returnSecureToken:true})});
+  var d=await r.json(); if(d.error){alert(d.error.message.replace(/_/g," "));return}
+  var created=Date.now();
+  try{var lr=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key="+JM_FBKEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({idToken:d.idToken})});var ld=await lr.json();if(ld.users&&ld.users[0]&&ld.users[0].createdAt)created=+ld.users[0].createdAt;}catch(e2){}
+  var old=jmUser();
+  var u={name:n||d.displayName||e.split("@")[0],email:e,uid:d.localId,created:created,plan:(old&&old.email===e?old.plan:"trial"),planUntil:(old&&old.email===e?old.planUntil:null)};
+  localStorage.setItem("jandmart_user",JSON.stringify(u));
+  if(mode==="up")jmNotify("New Jand Mart account — "+e,{name:u.name,email:e,plan:"10-day free trial",date:new Date(created).toISOString(),uid:d.localId});
+  jmStatus(); alert(mode==="up"?"Account created! Your 10-day free trial has started.":"Welcome back!");
+  document.getElementById("builder").scrollIntoView({behavior:"smooth"});
+ }catch(err){alert("Network error, try again")}}
+function jmLogout(){localStorage.removeItem("jandmart_user");jmStatus()}
+function jmGate(){var u=jmUser();if(!u){alert("Please create a free account or login first.");document.getElementById("account").scrollIntoView({behavior:"smooth"});return false}
+ if(!jmActive()){alert("Your 10-day free trial has ended. Please choose a plan: $30/month, $200 for 6 months, or $500/year.");document.getElementById("pricing").scrollIntoView({behavior:"smooth"});return false}return true}
+document.addEventListener("DOMContentLoaded",jmStatus);
 </script>
 </body>
 </html>
