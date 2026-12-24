@@ -151,7 +151,7 @@ footer{background:#002E25;color:#fff}
 <div><label>Niche</label><select id="niche">
 <option value="pets">🐾 Pet Supplies</option><option value="home">🏠 Home &amp; Kitchen</option>
 <option value="beauty">💄 Beauty &amp; Care</option><option value="tech">📱 Tech Gadgets</option>
-<option value="fashion">👗 Fashion</option><option value="fitness">🏋️ Fitness</option></select></div>
+<option value="fashion">👗 Fashion</option><option value="fitness">🏋️ Fitness</option><option value="toys">🧸 Toys & Kids</option><option value="car">🚗 Car Accessories</option><option value="garden">🌱 Garden</option><option value="baby">👶 Baby</option><option value="office">💼 Office</option><option value="kitchen">🍳 Kitchen</option><option value="travel">✈️ Travel</option><option value="jewelry">💎 Jewelry</option></select></div>
 <div><label>Your WhatsApp number (for orders)</label><input id="wa" placeholder="+92 3xx xxxxxxx"></div>
 <div><label>Currency</label><select id="cur"><option>$</option><option>£</option><option>Rs</option></select></div>
 </div>
@@ -271,15 +271,22 @@ home:[["🍳","Non-Stick Egg Pan",12.99],["🧄","Garlic Crusher",6.99],["🕯�
 beauty:[["💆","Jade Gua Sha Stone",5.99],["💅","Manicure Set 6-Piece",8.99],["🪮","Detangling Hair Brush",7.99],["🧴","Silicone Face Brush",6.99],["👁️","Eyelash Curler",5.99],["💄","Lipstick Organizer",9.99],["🪞","LED Makeup Mirror",14.99],["🌿","Aloe Face Mask 5-Pack",8.99]],
 tech:[["🔋","Magnetic Power Bank",16.99],["🎧","Wireless Earbuds Case",6.99],["📱","Car Phone Holder",8.99],["⌚","Smart Watch Strap",7.99],["🔌","3-in-1 Charging Cable",6.99],["💻","Laptop Stand",15.99],["🖱️","Wireless Mouse",11.99],["🔦","Solar LED Flashlight",12.99]],
 fashion:[["👜","Mini Crossbody Bag",14.99],["🕶️","UV Sunglasses",8.99],["🧢","Adjustable Cap",7.99],["⌚","Minimalist Watch",16.99],["🧣","Soft Winter Scarf",9.99],["👟","No-Tie Shoelaces",4.99],["💍","Ring Set 8-Piece",6.99],["🎒","Anti-Theft Backpack",19.99]],
-fitness:[["🏋️","Resistance Bands Set",11.99],["🧘","Non-Slip Yoga Mat",16.99],["💪","Push-Up Board",14.99],["🥤","Shaker Bottle 700ml",8.99],["🦵","Knee Support Sleeve",9.99],["⏱️","Digital Jump Rope",10.99],["🎽","Waist Trainer Belt",12.99],["🧤","Gym Gloves",9.99]]};
-const TAGS={pets:"Happy pets, happy home 🐾",home:"Smart finds for your home 🏠",beauty:"Look good, feel great 💄",tech:"Gadgets you'll love 📱",fashion:"Style for every day 👗",fitness:"Stronger every day 🏋️"};
+fitness:[["🏋️","Resistance Bands Set",11.99],["🧘","Non-Slip Yoga Mat",16.99],["💪","Push-Up Board",14.99],["🥤","Shaker Bottle 700ml",8.99],["🦵","Knee Support Sleeve",9.99],["⏱️","Digital Jump Rope",10.99],["🎽","Waist Trainer Belt",12.99],["🧤","Gym Gloves",9.99]],toys:[["🧸","Plush Teddy Bear",11.99],["🚗","RC Stunt Car",16.99],["🧩","1000-Piece Puzzle",9.99],["🎨","Kids Drawing Set",8.99],["🪀","LED Yo-Yo",6.99],["🏀","Mini Basketball Hoop",13.99],["🛴","Kids Scooter Bell",4.99],["🎲","Family Board Game",14.99]],
+car:[["🚗","Car Vacuum Cleaner",15.99],["📱","Magnetic Car Holder",8.99],["🧽","Microfiber Car Cloth 6-Pack",7.99],["💨","Portable Tyre Inflator",19.99],["🪑","Car Seat Organizer",12.99],["🔦","Emergency LED Torch",9.99],["🧴","Car Interior Cleaner",8.99],["🎵","Bluetooth Car Adapter",11.99]],
+garden:[["🌱","Garden Tool Set",14.99],["💧","Drip Watering Kit",12.99],["🪴","Self-Watering Pots 4-Pack",11.99],["✂️","Pruning Shears",9.99],["🌻","Solar Garden Lights",13.99],["🧤","Garden Gloves",7.99],["🪣","Foldable Water Bucket",8.99],["🌿","Herb Growing Kit",10.99]],
+baby:[["👶","Baby Silicone Bib",6.99],["🍼","Anti-Colic Bottle",9.99],["🧸","Soft Baby Blanket",12.99],["👣","Baby Sock Set 6-Pack",7.99],["🛁","Baby Bath Thermometer",8.99],["🎵","Musical Crib Toy",14.99],["🧴","Baby Nail Care Set",6.99],["👜","Diaper Bag Organizer",15.99]],
+office:[["💼","Desk Organizer",12.99],["🖊️","Gel Pen Set 12-Pack",7.99],["📓","Leather Notebook",10.99],["🖱️","Ergonomic Mouse Pad",8.99],["💡","USB Desk Lamp",13.99],["📎","Magnetic Cable Clips",5.99],["⌨️","Keyboard Cleaning Kit",9.99],["☕","Insulated Office Mug",11.99]],
+kitchen:[["🍳","Non-Stick Frying Pan",15.99],["🔪","Knife Sharpener",9.99],["🧄","Garlic Press",6.99],["🥄","Silicone Utensil Set",12.99],["🍱","Meal Prep Boxes 5-Pack",13.99],["☕","French Press Coffee Maker",16.99],["🧊","Ice Cube Tray Set",7.99],["🍰","Cake Decorating Kit",11.99]],
+travel:[["✈️","Travel Neck Pillow",12.99],["🧳","Packing Cubes 6-Pack",14.99],["🔌","Universal Travel Adapter",11.99],["🎒","Foldable Travel Backpack",16.99],["💧","Leak-Proof Bottles Set",8.99],["😴","Sleep Eye Mask",6.99],["🔒","TSA Luggage Lock",7.99],["📱","Waterproof Phone Pouch",6.99]],
+jewelry:[["💎","Crystal Pendant Necklace",14.99],["💍","Adjustable Ring Set",9.99],["📿","Beaded Bracelet",8.99],["👂","Gold-Plated Earrings",11.99],["⌚","Charm Bracelet Watch",16.99],["🦋","Butterfly Hair Clips",6.99],["✨","Anklet Chain",7.99],["🎁","Jewelry Gift Box",5.99]]};
+const TAGS={pets:"Happy pets, happy home 🐾",home:"Smart finds for your home 🏠",beauty:"Look good, feel great 💄",tech:"Gadgets you'll love 📱",fashion:"Style for every day 👗",fitness:"Stronger every day 🏋️",toys:"Fun for kids 🧸",car:"Drive in style 🚗",garden:"Grow happy 🌱",baby:"Gentle care for babies 👶",office:"Work smarter 💼",kitchen:"Cook with joy 🍳",travel:"Travel light ✈️",jewelry:"Shine every day 💎"};
 const COLORS=["#062A5E","#7C3AED","#EC4899","#16A34A","#F59E0B","#DC2626","#0891B2"];
 let color=COLORS[1],selected=new Set(),cart=[];
 const $=id=>document.getElementById(id);
 function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",2600)}
 COLORS.forEach((c,i)=>{const d=document.createElement("div");d.className="sw"+(i===1?" on":"");d.style.background=c;d.onclick=()=>{color=c;document.querySelectorAll(".sw").forEach(s=>s.classList.remove("on"));d.classList.add("on")};$("swatches").appendChild(d)});
 function money(v){return $("cur").value+v.toFixed(2)}
-function selectAllProducts(on){document.querySelectorAll(".prod").forEach(e=>e.classList.toggle("sel",on));updatePreview()} function renderProducts(){
+function selectAllProducts(on){selected.clear();if(on)CATALOG[$("niche").value].forEach((_,i)=>selected.add(i));renderProducts()} function renderProducts(){
   const list=CATALOG[$("niche").value],m=+$("margin").value;
   $("marginVal").textContent=money(m);
   $("products").innerHTML=list.map((p,i)=>`<div class="prod ${selected.has(i)?"on":""}" onclick="toggle(${i})"><div class="emo">${p[0]}</div><b>${p[1]}</b><small>Cost ${money(p[2])}</small><div class="sell">Sell ${money(p[2]+m)}</div></div>`).join("");
