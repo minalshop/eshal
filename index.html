@@ -67,12 +67,22 @@ details p{color:var(--mut);margin-top:10px;line-height:1.6}
 footer{background:var(--navy);color:#C9D8F5;padding:44px 0;text-align:center}
 footer b{color:#fff;font-size:20px}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:14px 24px;border-radius:12px;font-weight:700;display:none;z-index:99}
+
+.dash{display:grid;grid-template-columns:190px 1fr;gap:18px;background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(6,42,94,.10);overflow:hidden;text-align:left}
+.dashSide{background:#062A5E;color:#fff;padding:18px 12px}
+.dashSide button{display:block;width:100%;text-align:left;background:transparent;color:#fff;border:0;padding:11px 12px;border-radius:10px;font-weight:800;cursor:pointer;margin:3px 0}
+.dashSide button.on,.dashSide button:hover{background:rgba(255,255,255,.16)}
+.dashMain{padding:20px}
+.statGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:14px 0}
+.stat{background:#F6F8FF;border-radius:14px;padding:16px}.stat b{font-size:26px;color:var(--navy);display:block}
+.rowItem{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#F6F8FF;border-radius:12px;padding:12px;margin:8px 0;flex-wrap:wrap}
+@media(max-width:700px){.dash{grid-template-columns:1fr}.dashSide{display:flex;flex-wrap:wrap}.dashSide button{width:auto}}
 </style>
 </head>
 <body>
 <header><div class="wrap nav">
 <a class="logo" href="#">Jand <span>Mart</span></a>
-<nav><a href="#how">How it works</a><a href="#builder">Build my shop</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav>
+<nav><a href="#how">How it works</a><a href="#dashboard">Dashboard</a><a href="#builder">Build my shop</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav>
 <a class="btn" href="#builder">Start Free</a>
 </div></header>
 
@@ -139,6 +149,52 @@ footer b{color:#fff;font-size:20px}
 
 <div id="myShops" style="margin-top:34px"><h2 style="margin-bottom:18px">My Shops</h2><div id="shopList"></div></div>
 </div></section>
+
+
+<section id="dashboard" style="padding-top:10px"><div class="wrap">
+<h2>Your Shop Dashboard</h2><p class="sub">Shopify-style control panel — products, orders, settings, theme and plan, all in one place.</p>
+<div class="dash">
+<div class="dashSide">
+<button class="on" onclick="jmTab('home',this)">🏠 Home</button>
+<button onclick="jmTab('products',this)">📦 Products</button>
+<button onclick="jmTab('orders',this)">🧾 Orders</button>
+<button onclick="jmTab('settings',this)">⚙️ Shop Settings</button>
+<button onclick="jmTab('theme',this)">🎨 Theme</button>
+<button onclick="jmTab('plan',this)">💳 Plan &amp; Billing</button>
+</div>
+<div class="dashMain">
+<div id="tab-home"><h3>Home</h3><p id="dashHello" style="color:var(--mut);margin:6px 0"></p>
+<div class="statGrid"><div class="stat"><b id="stProducts">0</b>Products</div><div class="stat"><b id="stOrders">0</b>Orders</div><div class="stat"><b id="stSales">$0</b>Sales</div><div class="stat"><b id="stTrial">-</b>Trial days left</div></div>
+<p style="color:var(--mut)">Next steps: add products, set your shop settings, then generate &amp; download your shop below.</p></div>
+<div id="tab-products" style="display:none"><h3>Products</h3>
+<div class="grid"><div><label>Product name</label><input id="dpName" placeholder="e.g. Wireless Earbuds"></div>
+<div><label>Price</label><input id="dpPrice" type="number" min="0" step="0.01" placeholder="19.99"></div>
+<div><label>Cost (your supplier price)</label><input id="dpCost" type="number" min="0" step="0.01" placeholder="9.99"></div>
+<div><label>Icon / emoji</label><input id="dpEmo" placeholder="🛍️" maxlength="4"></div></div>
+<div class="actions"><button class="btn green" onclick="jmAddProduct()">Add Product</button></div>
+<div id="dpList"></div></div>
+<div id="tab-orders" style="display:none"><h3>Orders</h3>
+<div class="grid"><div><label>Customer name</label><input id="doName" placeholder="Customer name"></div>
+<div><label>Product</label><input id="doProduct" placeholder="Product name"></div>
+<div><label>Amount</label><input id="doAmount" type="number" min="0" step="0.01" placeholder="29.99"></div>
+<div><label>Status</label><select id="doStatus"><option>Pending payment</option><option>Paid</option><option>Shipped</option><option>Delivered</option><option>Cancelled</option></select></div></div>
+<div class="actions"><button class="btn green" onclick="jmAddOrder()">Add Order</button></div>
+<div id="doList"></div></div>
+<div id="tab-settings" style="display:none"><h3>Shop Settings</h3>
+<div class="grid"><div><label>Shop name</label><input id="dsName" placeholder="My Shop"></div>
+<div><label>WhatsApp number (orders)</label><input id="dsWa" placeholder="+92 3xx xxxxxxx"></div>
+<div><label>Currency</label><select id="dsCur"><option>$</option><option>£</option><option>Rs</option></select></div>
+<div><label>Tagline</label><input id="dsTag" placeholder="Quality products, fast delivery"></div></div>
+<div class="actions"><button class="btn green" onclick="jmSaveSettings()">Save Settings</button></div>
+<p id="dsMsg" style="font-weight:800;color:var(--navy)"></p></div>
+<div id="tab-theme" style="display:none"><h3>Theme</h3><p style="color:var(--mut);margin:8px 0">Pick your brand colour, then generate your shop below to preview it.</p>
+<label>Brand colour</label><div class="swatches" id="dashSwatches"></div>
+<div class="actions"><a class="btn" href="#builder">Preview My Shop</a></div></div>
+<div id="tab-plan" style="display:none"><h3>Plan &amp; Billing</h3><p id="planInfo" style="margin:10px 0;font-weight:800;color:var(--navy)"></p>
+<div class="statGrid"><div class="stat"><b>$0</b>10 days free trial</div><div class="stat"><b>$30</b>Monthly</div><div class="stat"><b>$200</b>6 months</div><div class="stat"><b>$500</b>Yearly</div></div>
+<p style="color:var(--mut)">Pay by Binance Pay or SadaPay, then send the screenshot + your account email on WhatsApp. Your plan is activated manually after confirmation.</p>
+<div class="actions"><a class="btn green" href="https://wa.me/923266029308?text=I%20want%20to%20activate%20my%20Jand%20Mart%20plan.%20My%20account%20email%20is%3A%20" target="_blank">Activate Plan on WhatsApp</a></div></div>
+</div></div></div></section>
 
 <section id="pricing"><div class="wrap">
 <h2>Simple Pricing</h2><p class="sub">First <b>10 days free</b>. After the trial, choose a plan. Paid plans are activated manually after payment confirmation — message us on WhatsApp with your account email and payment screenshot.</p>
@@ -276,6 +332,34 @@ function jmLogout(){localStorage.removeItem("jandmart_user");jmStatus()}
 function jmGate(){var u=jmUser();if(!u){alert("Please create a free account or login first.");document.getElementById("account").scrollIntoView({behavior:"smooth"});return false}
  if(!jmActive()){alert("Your 10-day free trial has ended. Please choose a plan: $30/month, $200 for 6 months, or $500/year.");document.getElementById("pricing").scrollIntoView({behavior:"smooth"});return false}return true}
 document.addEventListener("DOMContentLoaded",jmStatus);
+</script>
+
+<script>
+function jmKey(){var u=jmUser();return "jm_dash_"+(u?u.email:"guest")}
+function jmDash(){try{return JSON.parse(localStorage.getItem(jmKey())||'{"products":[],"orders":[],"settings":{}}')}catch(e){return{products:[],orders:[],settings:{}}}}
+function jmSaveDash(d){localStorage.setItem(jmKey(),JSON.stringify(d));jmRenderDash()}
+function jmTab(name,btn){["home","products","orders","settings","theme","plan"].forEach(function(x){document.getElementById("tab-"+x).style.display=x===name?"":"none"});document.querySelectorAll(".dashSide button").forEach(function(b){b.classList.remove("on")});if(btn)btn.classList.add("on");jmRenderDash()}
+function jmRenderDash(){var d=jmDash(),u=jmUser();
+ var hello=document.getElementById("dashHello");if(hello)hello.textContent=u?("Welcome, "+u.name+" ("+u.email+")"):"Please create a free account or login above to use your dashboard.";
+ var sales=d.orders.filter(function(o){return o.status!=="Cancelled"}).reduce(function(a,o){return a+(+o.amount||0)},0);
+ if(document.getElementById("stProducts")){document.getElementById("stProducts").textContent=d.products.length;document.getElementById("stOrders").textContent=d.orders.length;document.getElementById("stSales").textContent="$"+sales.toFixed(2);document.getElementById("stTrial").textContent=u?Math.max(jmTrialDaysLeft(u),0):"-"}
+ var pl=document.getElementById("dpList");if(pl)pl.innerHTML=d.products.length?d.products.map(function(p,i){return '<div class="rowItem"><span>'+p.emo+' <b>'+p.name+'</b></span><span>Price $'+(+p.price).toFixed(2)+' • Cost $'+(+p.cost||0).toFixed(2)+' • Profit $'+((+p.price)-(+p.cost||0)).toFixed(2)+'</span><button class="btn ghost" onclick="jmDelProduct('+i+')">Delete</button></div>'}).join(""):'<p style="color:var(--mut);margin-top:12px">No products yet. Add your first product above.</p>';
+ var ol=document.getElementById("doList");if(ol)ol.innerHTML=d.orders.length?d.orders.map(function(o,i){return '<div class="rowItem"><span><b>#'+(1001+i)+'</b> '+o.name+' — '+o.product+'</span><span>$'+(+o.amount).toFixed(2)+' • '+o.status+'</span><button class="btn ghost" onclick="jmDelOrder('+i+')">Delete</button></div>'}).join(""):'<p style="color:var(--mut);margin-top:12px">No orders yet.</p>';
+ var pi=document.getElementById("planInfo");if(pi)pi.textContent=u?(jmActive()?("Current plan: "+(u.plan==="trial"?"Free trial — "+Math.max(jmTrialDaysLeft(u),0)+" day(s) left":u.plan)):"Your free trial has ended — choose a plan to continue."):"Login to see your plan.";
+ var sw=document.getElementById("dashSwatches");if(sw&&!sw.children.length&&typeof COLORS!=="undefined"){sw.innerHTML=COLORS.map(function(c){return '<button style="background:'+c+';width:42px;height:42px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.2);cursor:pointer;margin:4px" onclick="color=\''+c+'\';renderProducts();alert(\'Theme colour saved — generate your shop below to preview.\')"></button>'}).join("")}
+ var s=d.settings||{};if(s.name&&document.getElementById("dsName")&&!document.getElementById("dsName").value){document.getElementById("dsName").value=s.name;document.getElementById("dsWa").value=s.wa||"";document.getElementById("dsCur").value=s.cur||"$";document.getElementById("dsTag").value=s.tag||""}
+}
+function jmAddProduct(){if(!jmGate())return;var n=document.getElementById("dpName").value.trim(),pr=+document.getElementById("dpPrice").value;if(!n||!pr){alert("Product name and price required");return}
+ var d=jmDash();d.products.push({name:n,price:pr,cost:+document.getElementById("dpCost").value||0,emo:document.getElementById("dpEmo").value.trim()||"🛍️"});jmSaveDash(d);
+ document.getElementById("dpName").value="";document.getElementById("dpPrice").value="";document.getElementById("dpCost").value="";alert("Product added ✅")}
+function jmDelProduct(i){var d=jmDash();d.products.splice(i,1);jmSaveDash(d)}
+function jmAddOrder(){if(!jmGate())return;var n=document.getElementById("doName").value.trim();if(!n){alert("Customer name required");return}
+ var d=jmDash();d.orders.push({name:n,product:document.getElementById("doProduct").value.trim(),amount:+document.getElementById("doAmount").value||0,status:document.getElementById("doStatus").value});jmSaveDash(d);alert("Order added ✅")}
+function jmDelOrder(i){var d=jmDash();d.orders.splice(i,1);jmSaveDash(d)}
+function jmSaveSettings(){if(!jmGate())return;var d=jmDash();d.settings={name:document.getElementById("dsName").value.trim(),wa:document.getElementById("dsWa").value.trim(),cur:document.getElementById("dsCur").value,tag:document.getElementById("dsTag").value.trim()};jmSaveDash(d);
+ if(d.settings.name)document.getElementById("shopName").value=d.settings.name;if(d.settings.wa)document.getElementById("wa").value=d.settings.wa;document.getElementById("cur").value=d.settings.cur;renderProducts();
+ document.getElementById("dsMsg").textContent="✅ Settings saved."}
+document.addEventListener("DOMContentLoaded",jmRenderDash);
 </script>
 </body>
 </html>
