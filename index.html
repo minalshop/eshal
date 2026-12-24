@@ -221,6 +221,10 @@ footer{background:#002E25;color:#fff}
 <div id="tab-plan" style="display:none"><h3>Plan &amp; Billing</h3><p id="planInfo" style="margin:10px 0;font-weight:800;color:var(--navy)"></p>
 <div class="statGrid"><div class="stat"><b>$0</b>10 days free trial</div><div class="stat"><b>$30</b>Monthly</div><div class="stat"><b>$200</b>6 months</div><div class="stat"><b>$500</b>Yearly</div></div>
 <p style="color:var(--mut)">Pay by Binance Pay or SadaPay, then send the screenshot + your account email on WhatsApp. Your plan is activated manually after confirmation.</p>
+<div class="grid"><div><label>Activation code (after payment verification)</label><input id="actCode" placeholder="JM-XXXXXX"></div>
+<div><label>Plan you paid for</label><select id="actPlan"><option value="monthly">Monthly — $30</option><option value="6months">6 Months — $200</option><option value="yearly">Yearly — $500</option></select></div></div>
+<div class="actions"><button class="btn green" onclick="jmActivate()">Activate &amp; Make Products Live</button></div>
+<p id="actMsg" style="font-weight:800;color:var(--navy)"></p>
 <div class="actions"><a class="btn green" href="https://wa.me/923266029308?text=I%20want%20to%20activate%20my%20Jand%20Mart%20plan.%20My%20account%20email%20is%3A%20" target="_blank">Activate Plan on WhatsApp</a></div></div>
 </div></div></div></section>
 
@@ -305,7 +309,7 @@ function shopHTML(s){
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${s.name}</title><style>*{margin:0;box-sizing:border-box;font-family:${s.theme?s.theme.font:"Arial,sans-serif"}}body{background:${s.theme?s.theme.bg:"#F6F8FF"}}header{background:${s.color};color:#fff;padding:18px 22px;font-size:24px;font-weight:900;display:flex;justify-content:space-between}.hero{text-align:center;padding:36px 20px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;max-width:1000px;margin:auto;padding:20px}.item{background:#fff;border-radius:${s.theme?s.theme.radius:"16px"};padding:18px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.07)}.emo{font-size:44px}.price{color:#16A34A;font-weight:900;margin:7px 0}button{background:${s.color};color:#fff;border:0;padding:10px 18px;border-radius:10px;font-weight:800;cursor:pointer}.order{display:block;max-width:1000px;margin:10px auto 40px;width:calc(100% - 40px);background:#16A34A;padding:16px;font-size:17px}footer{text-align:center;color:#5B6B82;padding:24px}</style></head><body><header><span>${s.name}</span><span>🛒 <span id="c">0</span></span></header><div class="hero"><h1>${TAGS[s.niche]}</h1><p>Quality products • Fast delivery • Order on WhatsApp</p></div><div class="grid">${items}</div><button class="order" onclick="order()">Order on WhatsApp</button><footer>© ${s.name} • Powered by Jand Mart</footer><script>let cart=[];function add(n,p){cart.push([n,+p]);document.getElementById('c').textContent=cart.length}function order(){if(!cart.length){alert('Cart is empty');return}let t=cart.reduce((a,x)=>a+x[1],0);let msg='I want to order from ${s.name}:\\n'+cart.map(x=>'• '+x[0]+' — ${s.cur}'+x[1].toFixed(2)).join('\\n')+'\\nTotal: ${s.cur}'+t.toFixed(2);window.open('https://wa.me/${num}?text='+encodeURIComponent(msg),'_blank')}<\/script>
 </body></html>`;
 }
-function downloadShop(){if(!jmGate())return;
+function downloadShop(){if(!jmGate())return;if(!jmPaid()){alert("Your products go live after payment. Please choose a plan, pay, and enter your activation code in Plan & Billing.");document.getElementById("dashboard").scrollIntoView({behavior:"smooth"});jmTab("plan");return}
   const s=shopData();if(!s.items.length){toast("Pehle shop generate karo");return}
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([shopHTML(s)],{type:"text/html"}));
@@ -421,6 +425,21 @@ jmAddProduct=function(){var n=document.getElementById("dpName").value.trim();var
  alert("This product is not allowed on Jand Mart. Prohibited products can close your account.");return}
  _jmAddProductOrig();
  var u2=jmUser();jmNotify("Jand Mart product added — "+n,{email:u2?u2.email:"",product:n,date:new Date().toISOString()})};
+</script>
+
+<script>
+function jmPaid(){var u=jmUser();return !!(u&&u.plan&&u.plan!=="trial"&&u.planUntil&&Date.now()<u.planUntil)}
+function jmCodeFor(email,plan){var s=email.toLowerCase().trim()+"|"+plan+"|jandmart-activation-2026-islam";var h=0;for(var i=0;i<s.length;i++){h=((h<<5)-h+s.charCodeAt(i))|0}
+ var chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",code="",x=Math.abs(h);for(var j=0;j<6;j++){code+=chars[x%chars.length];x=Math.floor(x/chars.length)+7}return "JM-"+code}
+function jmActivate(){var u=jmUser();if(!u){alert("Please login first with your account email.");return}
+ var plan=document.getElementById("actPlan").value,code=document.getElementById("actCode").value.trim().toUpperCase();
+ if(code!==jmCodeFor(u.email,plan)){document.getElementById("actMsg").textContent="❌ Code is not correct for this email and plan. Please check your payment verification code.";return}
+ var days=plan==="monthly"?30:(plan==="6months"?180:365);
+ u.plan=plan;u.planUntil=Date.now()+days*86400000;localStorage.setItem("jandmart_user",JSON.stringify(u));
+ jmNotify("Jand Mart plan activated — "+u.email,{email:u.email,plan:plan,until:new Date(u.planUntil).toISOString()});
+ jmStatus();jmRenderDash();
+ document.getElementById("actMsg").textContent="✅ Payment verified. Your plan is active and your products are now LIVE until "+new Date(u.planUntil).toLocaleDateString()+".";
+ alert("✅ Your products are now LIVE!")}
 </script>
 </body>
 </html>
