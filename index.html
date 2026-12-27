@@ -19,9 +19,9 @@ main{max-width:1100px;margin:auto;padding:20px}
 iframe,video{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background:#000}
 </style></head><body>
 <header><div class="logo">Rumbly <span>Videos</span></div>
-<div><button class="ghost" onclick="show('uploadBox')">+ Upload Video</button> <button id="authBtn" onclick="show('authBox')">Sign Up / Login</button></div></header>
+<div><button class="ghost" onclick="show('settingsBox')">⚙ Settings</button> <button class="ghost" onclick="show('rulesBox')">Rules</button> <button class="ghost" onclick="show('uploadBox')">+ Upload Video</button> <button id="authBtn" onclick="show('authBox')">Sign Up / Login</button></div></header>
 <main>
-<h1>Watch. Create. Share.</h1><p>Create your free channel and share your videos with the world.</p>
+<h1>Watch. Create. Share.</h1><p>Create your free channel and share your videos with the world. <b>Earning starts at 500 followers.</b></p>
 <div class="ad">Advertisement</div>
 <input id="search" placeholder="Search videos..." oninput="render()">
 <h2>Latest Videos</h2><div class="grid" id="grid"></div>
@@ -39,6 +39,21 @@ iframe,video{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background
 <textarea id="vdesc" placeholder="Description"></textarea>
 <button onclick="upload()">Publish Video</button> <button class="ghost" onclick="hide('uploadBox')">Close</button>
 <p id="upMsg"></p></div></div>
+
+<div class="modal" id="settingsBox"><div class="box"><h2>Settings</h2>
+<label>Theme</label><select id="themeSel" onchange="setTheme(this.value)">
+<option value="dark">Dark</option><option value="light">Light</option><option value="green">Green</option><option value="purple">Purple</option></select>
+<label>Channel name</label><input id="setChannel" placeholder="Channel name">
+<button onclick="saveSettings()">Save Settings</button> <button class="ghost" onclick="hide('settingsBox')">Close</button></div></div>
+<div class="modal" id="rulesBox"><div class="box"><h2>Rumbly Rules</h2>
+<p><b>Earning:</b> Earning starts after your channel reaches <b>500 followers</b>.</p>
+<ul><li>Upload only videos you own or have permission to share.</li>
+<li>No copyrighted films, music or TV clips.</li>
+<li>No hate, harassment, violence or adult content.</li>
+<li>No fake views, spam or misleading titles.</li>
+<li>Respect other creators and viewers.</li>
+<li>Breaking the rules can remove videos or close your channel.</li></ul>
+<button class="ghost" onclick="hide('rulesBox')">Close</button></div></div>
 <script>
 var user=JSON.parse(localStorage.getItem('mv_user')||'null');
 var seed=[
@@ -65,7 +80,12 @@ function upload(){if(!user){hide('uploadBox');show('authBox');return}
  if(!vtitle.value.trim()||!vlink.value.trim()){upMsg.textContent='Title and link required.';return}
  var list=JSON.parse(localStorage.getItem('mv_videos')||'[]');
  list.unshift({t:vtitle.value.trim(),c:user.channel,u:vlink.value.trim(),d:vdesc.value.trim()});
- localStorage.setItem('mv_videos',JSON.stringify(list));hide('uploadBox');render();alert('Video published on your channel!')}
+ localStorage.setItem('mv_videos',JSON.stringify(list));hide('uploadBox');function setTheme(t){localStorage.setItem('mv_theme',t);
+ var bg={dark:'#0f1226',light:'#f4f6ff',green:'#062b16',purple:'#24103d'}[t];
+ document.body.style.background=bg;document.body.style.color=(t=='light'?'#111':'#fff');themeSel.value=t}
+function saveSettings(){if(user&&setChannel.value.trim()){user.channel=setChannel.value.trim();localStorage.setItem('mv_user',JSON.stringify(user));authBtn.textContent=user.channel}hide('settingsBox');alert('Settings saved!')}
+setTheme(localStorage.getItem('mv_theme')||'dark');
+render();alert('Video published on your channel!')}
 if(user)authBtn.textContent=user.channel;
 render();
 var ms=document.createElement('script');ms.src='https://5gvci.com/act/files/tag.min.js?z=12531163';ms.async=true;document.head.appendChild(ms);
