@@ -108,6 +108,7 @@ h1,h2{letter-spacing:-.02em}
 <h4>Creator</h4>
 <button class="ghost" onclick="closeMenu();openChannel()">📺 My Channel</button>
 <button class="ghost" onclick="closeMenu();openDashboard()">📊 Dashboard</button>
+<button class="ghost" onclick="closeMenu();openDashboard();setTimeout(function(){var c=document.querySelector('#dashBody .chart');if(c)c.scrollIntoView({behavior:'smooth',block:'center'})},700)">👁 Views Analytics</button>
 <button class="ghost" onclick="closeMenu();openDashboard()">🎞 Content</button>
 <button class="ghost" onclick="closeMenu();openDashboard()">💰 Earnings</button>
 <button class="ghost" onclick="closeMenu();show('uploadBox')">📷 + Upload Video</button>
