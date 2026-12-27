@@ -22,7 +22,7 @@ iframe,video{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background
 .acct{border:1px solid #39408a;border-radius:12px;padding:12px;margin:10px 0}.acct small{color:#aeb6ff}
 </style></head><body>
 <header><div class="logo">Rumbly <span>Videos</span></div>
-<div><button class="ghost" id="adminBtn" style="display:none" onclick="openAdmin()">🛡 Admin</button><button class="ghost" onclick="show('settingsBox')">⚙ Settings</button> <button class="ghost" onclick="show('rulesBox')">Rules</button> <button class="ghost" onclick="show('uploadBox')">+ Upload Video</button> <button id="authBtn" onclick="show('authBox')">Sign Up / Login</button></div></header>
+<div><button class="ghost" id="adminBtn" style="display:none" onclick="openAdmin()">🛡 Admin</button><button class="ghost" onclick="show('settingsBox')">⚙ Settings</button> <button class="ghost" onclick="show('rulesBox')">Rules</button> <button class="ghost" onclick="show('uploadBox')">+ Upload Video</button> <button onclick="show('adfreeBox')">⭐ Go Ad-Free</button> <button id="authBtn" onclick="show('authBox')">Sign Up / Login</button></div></header>
 <main>
 <h1>Watch. Create. Share.</h1><p>Create your free channel and share your videos with the world. <b>Earning starts at 500 followers.</b></p>
 <div class="ad">Advertisement</div>
@@ -46,14 +46,25 @@ iframe,video{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background
 <label>Theme</label><select id="themeSel" onchange="setTheme(this.value)">
 <option value="dark">Dark</option><option value="light">Light</option><option value="green">Green</option><option value="purple">Purple</option></select>
 <label>Channel name</label><input id="setChannel" placeholder="Channel name">
+<label>Payout method (earning after 500 followers)</label><select id="payoutSel">
+<option>SadaPay</option><option>Binance</option><option>JazzCash</option><option>Easypaisa</option><option>PayPal</option></select>
+<input id="payoutDetail" placeholder="Payout number / ID / email">
 <button onclick="saveSettings()">Save Settings</button> <button class="ghost" onclick="logout()">Logout</button> <button class="ghost" onclick="hide('settingsBox')">Close</button></div></div>
 <div class="modal" id="adminBox"><div class="box"><h2>🛡 Rumbly Admin</h2>
 <p id="adminStats">Loading accounts…</p>
 <p><a style="color:#22e33a" target="_blank" href="https://analytics.google.com/">📊 Open Google Analytics (visitors &amp; views)</a></p>
 <div id="adminList"></div>
 <button class="ghost" onclick="hide('adminBox')">Close</button></div></div>
+<div class="modal" id="adfreeBox"><div class="box"><h2>⭐ Go Ad-Free</h2>
+<p>Watch Rumbly without ads. Choose your plan:</p>
+<div class="acct"><b>Monthly — $5/month</b><br><small>No ads • Cancel anytime</small></div>
+<div class="acct"><b>Yearly — $40/year</b><br><small>No ads • Best value</small></div>
+<p><b>Pay with:</b> SadaPay • Binance • JazzCash • Easypaisa • PayPal</p>
+<p><small>Send payment and your account email on WhatsApp to activate your Ad-Free plan. Activation is manual after payment confirmation.</small></p>
+<button onclick="track('adfree_click','monthly');alert('Message us on WhatsApp with your account email to pay and activate Ad-Free.')">Get Ad-Free</button> <button class="ghost" onclick="hide('adfreeBox')">Close</button></div></div>
 <div class="modal" id="rulesBox"><div class="box"><h2>Rumbly Rules</h2>
 <p><b>Earning:</b> Earning starts after your channel reaches <b>500 followers</b>.</p>
+<p><b>Payout options:</b> SadaPay, Binance, JazzCash, Easypaisa, PayPal.</p>
 <ul><li>Upload only videos you own or have permission to share.</li>
 <li>No copyrighted films, music or TV clips.</li>
 <li>No hate, harassment, violence or adult content.</li>
@@ -79,7 +90,7 @@ function unVal(v){if(!v)return null;if('stringValue'in v)return v.stringValue;if
 function docFields(d){var o={},f=(d&&d.fields)||{};for(var k in f)o[k]=unVal(f[k]);return o}
 async function saveProfile(){
  if(!user)return;
- var fields={email:fsVal(user.email),rumblyChannel:fsVal(user.channel),rumblyVideos:fsVal(myVideos()),rumblyLastSeen:fsVal(new Date().toISOString())};
+ var fields={email:fsVal(user.email),rumblyChannel:fsVal(user.channel),rumblyVideos:fsVal(myVideos()),rumblyLastSeen:fsVal(new Date().toISOString()),rumblyPayout:fsVal(user.payout||''),rumblyPayoutDetail:fsVal(user.payoutDetail||'')};
  var mask=Object.keys(fields).map(function(k){return'updateMask.fieldPaths='+k}).join('&');
  await fetch(FS+'/jandmart_users/'+user.uid+'?'+mask,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+user.token},body:JSON.stringify({fields:fields})});
 }
@@ -131,7 +142,7 @@ async function upload(){
 function setTheme(t){localStorage.setItem('rumbly_theme',t);
  var bg={dark:'#0f1226',light:'#f4f6ff',green:'#062b16',purple:'#24103d'}[t];
  document.body.style.background=bg;document.body.style.color=(t=='light'?'#111':'#fff');themeSel.value=t}
-async function saveSettings(){if(user&&setChannel.value.trim()){user.channel=setChannel.value.trim();localStorage.setItem('rumbly_user',JSON.stringify(user));authBtn.textContent=user.channel;await saveProfile()}hide('settingsBox');alert('Settings saved!')}
+async function saveSettings(){if(user){user.payout=payoutSel.value;user.payoutDetail=payoutDetail.value.trim()}if(user&&setChannel.value.trim()){user.channel=setChannel.value.trim();localStorage.setItem('rumbly_user',JSON.stringify(user));authBtn.textContent=user.channel;await saveProfile()}else if(user){localStorage.setItem('rumbly_user',JSON.stringify(user));await saveProfile()}hide('settingsBox');alert('Settings saved!')}
 var adminDocs=[];
 async function openAdmin(){
  if(!user||user.email!==ADMIN)return;
@@ -145,7 +156,7 @@ async function openAdmin(){
  adminList.innerHTML=adminDocs.map(function(a,ai){
   var vids=(a.f.rumblyVideos||[]).map(function(v,vi){
    return '<div>🎬 '+esc(v.t)+' <small>'+esc(v.at||'')+'</small> <button class="danger" onclick="adminDeleteVideo('+ai+','+vi+')">Delete video</button></div>'}).join('')||'<small>No videos</small>';
-  return '<div class="acct"><b>'+esc(a.f.rumblyChannel||a.f.channel||a.f.name||'(no channel)')+'</b><br><small>'+esc(a.f.email||'')+(a.f.banned?' • ⛔ BANNED':'')+' • last seen '+esc(a.f.rumblyLastSeen||'-')+'</small>'+vids+
+  return '<div class="acct"><b>'+esc(a.f.rumblyChannel||a.f.channel||a.f.name||'(no channel)')+'</b><br><small>'+esc(a.f.email||'')+(a.f.rumblyPayout?' • 💸 '+esc(a.f.rumblyPayout)+' '+esc(a.f.rumblyPayoutDetail||''):'')+(a.f.banned?' • ⛔ BANNED':'')+' • last seen '+esc(a.f.rumblyLastSeen||'-')+'</small>'+vids+
   '<div><button class="danger" onclick="adminBan('+ai+','+(!a.f.banned)+')">'+(a.f.banned?'Unban account':'Ban account')+'</button></div></div>'}).join('');
 }
 async function adminPatch(ai,fields){
