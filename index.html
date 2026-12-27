@@ -126,6 +126,10 @@ th,td{padding:10px;border-bottom:1px solid #dbeafe;text-align:left;font-size:14p
 <div class="modal" id="authBox"><div class="box"><h2>Sign Up / Login</h2>
 <input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password">
 <input id="channel" placeholder="Your channel name (new accounts)">
+<label>Payment method for your channel (select when creating your channel)</label><select id="authPayoutSel">
+<option value="">Select payment method</option><option>SadaPay</option><option>Binance</option><option>JazzCash</option><option>Easypaisa</option><option>PayPal</option></select>
+<input id="authPayoutDetail" placeholder="Your payment number / ID / email">
+<p><small>New channel: select your payment method and enter your payment details now. Earning starts at 500 followers. Existing users can leave this blank to log in.</small></p>
 <button onclick="auth()">Continue</button> <button class="ghost" onclick="hide('authBox')">Close</button>
 <p id="authMsg"></p></div></div>
 <div class="modal" id="uploadBox"><div class="box"><h2>Upload Video</h2>
@@ -203,7 +207,7 @@ th,td{padding:10px;border-bottom:1px solid #dbeafe;text-align:left;font-size:14p
 <p><b>How do I upload?</b> Tap the 📷 + button at the top, choose Long Video or Shorts, add title and video link, then Publish.</p>
 <p><b>When does earning start?</b> After your channel reaches 500 followers. See Dashboard for earning and views.</p>
 <p><b>When can I go live?</b> Live turns ON at 200 followers. First live must be 5 hours, then all live options turn ON.</p>
-<p><b>Payout options:</b> SadaPay, Binance, JazzCash, Easypaisa, PayPal. Add yours in Settings.</p>
+<p><b>Payout options:</b> SadaPay, Binance, JazzCash, Easypaisa, PayPal. Select your payment method and enter your details when you create your channel.</p>
 <button class="ghost" onclick="hide('helpBox')">Close</button></div></div>
 <div class="modal" id="rulesBox"><div class="box"><h2>Rumbly Rules</h2>
 <p><b>Earning:</b> Earning starts after your channel reaches <b>500 followers</b>.</p>
@@ -238,15 +242,18 @@ function unVal(v){if(!v)return null;if('stringValue'in v)return v.stringValue;if
 function docFields(d){var o={},f=(d&&d.fields)||{};for(var k in f)o[k]=unVal(f[k]);return o}
 async function saveProfile(){
  if(!user)return;
- var fields={email:fsVal(user.email),rumblyChannel:fsVal(user.channel),rumblyVideos:fsVal(myVideos()),rumblyLastSeen:fsVal(new Date().toISOString()),rumblyPayout:fsVal(user.payout||''),rumblyPayoutDetail:fsVal(user.payoutDetail||''),rumblyFollowers:fsVal(Number(user.followers||0)),rumblyLiveHours:fsVal(Number(user.liveHours||0)),rumblyEarning:fsVal(Number(user.earning||0)),rumblyTotalViews:fsVal(totalViews()),rumblyViewLog:fsVal(viewLog()),rumblyBio:fsVal(user.bio||''),rumblyPic:fsVal(user.pic||''),rumblyNotif:fsVal(user.notif!==false),rumblyBlocked:fsVal(user.blocked||'')};
+ var fields={email:fsVal(user.email),rumblyChannel:fsVal(user.channel),rumblyVideos:fsVal(myVideos()),rumblyLastSeen:fsVal(new Date().toISOString()),rumblyPayout:fsVal(user.payout||''),rumblyPayoutDetail:fsVal(user.payoutDetail||''),rumblyFollowers:fsVal(Number(user.followers||0)),rumblyLiveHours:fsVal(Number(user.liveHours||0)),rumblyEarning:fsVal(Number(user.earning||0)),rumblyTotalViews:fsVal(totalViews()),rumblyViewLog:fsVal(viewLog()),rumblyBio:fsVal(user.bio||''),rumblyPic:fsVal(user.pic||''),rumblyNotif:fsVal(user.notif!==false),rumblyBlocked:fsVal(user.blocked||''),rumblyWithdrawalMethod:fsVal(user.withdrawalMethod||''),rumblyWithdrawalDetail:fsVal(user.withdrawalDetail||''),rumblyWithdrawalAmount:fsVal(Number(user.withdrawalAmount||0)),rumblyWithdrawalStatus:fsVal(user.withdrawalStatus||''),rumblyWithdrawalAt:fsVal(user.withdrawalAt||'')};
  var mask=Object.keys(fields).map(function(k){return'updateMask.fieldPaths='+k}).join('&');
  await fetch(FS+'/jandmart_users/'+user.uid+'?'+mask,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+user.token},body:JSON.stringify({fields:fields})});
 }
 async function auth(){
- var e=email.value.trim().toLowerCase(),p=pass.value,c=channel.value.trim();
+ var e=email.value.trim().toLowerCase(),p=pass.value,c=channel.value.trim(),pm=authPayoutSel.value,pd=authPayoutDetail.value.trim();
  if(!e||p.length<6){authMsg.textContent='Email and 6+ character password required.';return}
+ if(c&&(!pm||!pd)){authMsg.textContent='Select your payment method and enter your payment details to create your channel.';return}
+ if((pm&&!pd)||(!pm&&pd)){authMsg.textContent='Select your payment method and enter your payment details.';return}
  authMsg.textContent='Please wait…';
  for(var mode of['signInWithPassword','signUp']){
+  if(mode==='signUp'&&(!c||!pm||!pd)){authMsg.textContent='To create your channel, enter your channel name, select your payment method and enter your payment details.';return}
   var r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+mode+'?key='+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:e,password:p,returnSecureToken:true})});
   var j=await r.json();
   if(r.ok){
@@ -255,9 +262,10 @@ async function auth(){
    try{var g=await fetch(FS+'/jandmart_users/'+user.uid,{headers:{Authorization:'Bearer '+user.token}});
     if(g.ok){var d=docFields(await g.json());
      if(d.banned){authMsg.textContent='This account is closed by admin.';user=null;return}
-     if(d.rumblyChannel&&!c)user.channel=d.rumblyChannel;user.followers=Number(d.rumblyFollowers||0);user.liveHours=Number(d.rumblyLiveHours||0);user.earning=Number(d.rumblyEarning||0);user.payout=d.rumblyPayout||'';user.payoutDetail=d.rumblyPayoutDetail||'';if(d.rumblyViewLog&&typeof d.rumblyViewLog==='object')localStorage.setItem('rumbly_view_log',JSON.stringify(d.rumblyViewLog));user.bio=d.rumblyBio||'';user.pic=d.rumblyPic||'';user.notif=d.rumblyNotif!==false;user.blocked=d.rumblyBlocked||'';
+     if(d.rumblyChannel&&!c)user.channel=d.rumblyChannel;user.followers=Number(d.rumblyFollowers||0);user.liveHours=Number(d.rumblyLiveHours||0);user.earning=Number(d.rumblyEarning||0);user.payout=d.rumblyPayout||'';user.payoutDetail=d.rumblyPayoutDetail||'';if(d.rumblyViewLog&&typeof d.rumblyViewLog==='object')localStorage.setItem('rumbly_view_log',JSON.stringify(d.rumblyViewLog));user.withdrawalMethod=d.rumblyWithdrawalMethod||'';user.withdrawalDetail=d.rumblyWithdrawalDetail||'';user.withdrawalAmount=Number(d.rumblyWithdrawalAmount||0);user.withdrawalStatus=d.rumblyWithdrawalStatus||'';user.withdrawalAt=d.rumblyWithdrawalAt||'';user.bio=d.rumblyBio||'';user.pic=d.rumblyPic||'';user.notif=d.rumblyNotif!==false;user.blocked=d.rumblyBlocked||'';
      if(Array.isArray(d.rumblyVideos))localStorage.setItem('rumbly_videos',JSON.stringify(d.rumblyVideos));
     }}catch(err){}
+   if(pm&&pd){user.payout=pm;user.payoutDetail=pd}
    localStorage.setItem('rumbly_user',JSON.stringify(user));
    await saveProfile();track(mode==='signUp'?'sign_up':'login',e);
    authBtn.textContent=user.channel;adminBtn.style.display=(isAdmin()?'':'none');profileBtn.textContent=(user.channel||'👤').charAt(0).toUpperCase();
@@ -380,7 +388,7 @@ async function openDashboard(){
  try{var g=await fetch(FS+'/jandmart_users/'+user.uid,{headers:{Authorization:'Bearer '+user.token}});
   if(g.ok){var d=docFields(await g.json());
    user.followers=Number(d.rumblyFollowers||user.followers||0);user.liveHours=Number(d.rumblyLiveHours||user.liveHours||0);
-   user.earning=Number(d.rumblyEarning||user.earning||0);user.payout=d.rumblyPayout||user.payout||'';user.payoutDetail=d.rumblyPayoutDetail||user.payoutDetail||'';
+   user.earning=Number(d.rumblyEarning||user.earning||0);user.payout=d.rumblyPayout||user.payout||'';user.payoutDetail=d.rumblyPayoutDetail||user.payoutDetail||'';user.withdrawalMethod=d.rumblyWithdrawalMethod||user.withdrawalMethod||'';user.withdrawalDetail=d.rumblyWithdrawalDetail||user.withdrawalDetail||'';user.withdrawalAmount=Number(d.rumblyWithdrawalAmount||user.withdrawalAmount||0);user.withdrawalStatus=d.rumblyWithdrawalStatus||user.withdrawalStatus||'';user.withdrawalAt=d.rumblyWithdrawalAt||user.withdrawalAt||'';
    if(d.rumblyChannel)user.channel=d.rumblyChannel;
    if(Array.isArray(d.rumblyVideos)){var local=myVideos();var merged=d.rumblyVideos.map(function(v,idx){var lv=local[idx];if(lv&&lv.u===v.u)v.views=Math.max(Number(v.views||0),Number(lv.views||0));return v});localStorage.setItem('rumbly_videos',JSON.stringify(merged))}
    if(d.rumblyViewLog&&typeof d.rumblyViewLog==='object'){var ll=viewLog();for(var k in d.rumblyViewLog)ll[k]=Math.max(Number(ll[k]||0),Number(d.rumblyViewLog[k]||0));localStorage.setItem('rumbly_view_log',JSON.stringify(ll))}
@@ -409,10 +417,24 @@ function renderDashboard(){
  '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
  '<small>'+fmtNum(followers)+' / 500 followers ('+pct+'%)'+(unlocked?'':' • '+(500-followers)+' more followers needed')+'</small><br>'+
  '<small>Payout method: <b>'+esc(user.payout||'Not set — add it in Settings')+'</b>'+(user.payoutDetail?' • '+esc(user.payoutDetail):'')+' • SadaPay / Binance / JazzCash / Easypaisa / PayPal</small></div>'+
+ '<h3>💸 Withdrawal</h3><div class="acct"><label>Select payment method for withdrawal</label><select id="withdrawMethod"><option value="">Select payment method</option>'+['SadaPay','Binance','JazzCash','Easypaisa','PayPal'].map(function(m){return '<option'+((user.withdrawalMethod||user.payout)==m?' selected':'')+'>'+m+'</option>'}).join('')+'</select>'+
+ '<input id="withdrawDetail" placeholder="Your payment number / ID / email" value="'+esc(user.withdrawalDetail||user.payoutDetail||'')+'">'+
+ '<input id="withdrawAmount" type="number" min="1" step="0.01" placeholder="Withdrawal amount ($) — available $'+earning.toFixed(2)+'">'+
+ '<button onclick="requestWithdrawal()">Request Withdrawal</button><p id="withdrawMsg"></p>'+
+ (user.withdrawalStatus?'<small>Last withdrawal: <b>$'+Number(user.withdrawalAmount||0).toFixed(2)+'</b> via <b>'+esc(user.withdrawalMethod||'')+'</b> • '+esc(user.withdrawalDetail||'')+' • Status: <b>'+esc(user.withdrawalStatus)+'</b>'+(user.withdrawalAt?' • '+esc(user.withdrawalAt.slice(0,10)):'')+'</small>':'<small>Select your payment method, enter your details and amount. Withdrawal is available after 500 followers.</small>')+'</div>'+
  '<h3>📈 Channel Analytics — Views (Last 7 Days)</h3><div class="chart">'+chart+'</div>'+
  '<h3>🎬 Your Videos & Views</h3>'+(rows?'<table><tr><th>Video</th><th>Type</th><th>Views</th><th>Uploaded</th></tr>'+rows+'</table>':'<p>No videos yet. Upload your first video to start getting views.</p>')+
  '<p><small>Views are counted when a video is played on Rumbly. Earning is shown here after your channel reaches 500 followers and payout is verified.</small></p>';
  track('dashboard_open',user.channel);
+}
+async function requestWithdrawal(){
+ var m=withdrawMethod.value,d=withdrawDetail.value.trim(),amt=Number(withdrawAmount.value);
+ if(!m||!d){withdrawMsg.textContent='Select your payment method and enter your payment details.';return}
+ if(Number(user.followers||0)<500){withdrawMsg.textContent='Withdrawal starts after your channel reaches 500 followers.';return}
+ if(!amt||amt<=0){withdrawMsg.textContent='Enter withdrawal amount.';return}
+ if(amt>Number(user.earning||0)){withdrawMsg.textContent='Amount is more than your available earning ($'+Number(user.earning||0).toFixed(2)+').';return}
+ user.payout=m;user.payoutDetail=d;user.withdrawalMethod=m;user.withdrawalDetail=d;user.withdrawalAmount=amt;user.withdrawalStatus='Pending';user.withdrawalAt=new Date().toISOString();
+ localStorage.setItem('rumbly_user',JSON.stringify(user));await saveProfile();track('withdrawal_request',m);renderDashboard();alert('Withdrawal request sent: $'+amt.toFixed(2)+' via '+m);
 }
 function setTheme(t){localStorage.setItem('rumbly_theme',t);
  var bg={dark:'#dbeafe',light:'#f4f6ff',green:'#dcfce7',purple:'#ede9fe'}[t]||'#dbeafe';
@@ -431,7 +453,7 @@ async function openAdmin(){
  adminList.innerHTML=adminDocs.map(function(a,ai){
   var vids=(a.f.rumblyVideos||[]).map(function(v,vi){
    return '<div>🎬 '+esc(v.t)+' <small>'+esc(v.at||'')+'</small> <button class="danger" onclick="adminDeleteVideo('+ai+','+vi+')">Delete video</button></div>'}).join('')||'<small>No videos</small>';
-  return '<div class="acct"><b>'+esc(a.f.rumblyChannel||a.f.channel||a.f.name||'(no channel)')+'</b><br><small>'+esc(a.f.email||'')+(a.f.rumblyPayout?' • 💸 '+esc(a.f.rumblyPayout)+' '+esc(a.f.rumblyPayoutDetail||''):'')+(a.f.banned?' • ⛔ BANNED':'')+' • 👥 '+fmtNum(a.f.rumblyFollowers||0)+' followers • 👁 '+fmtNum(a.f.rumblyTotalViews||0)+' views • 💰 $'+Number(a.f.rumblyEarning||0).toFixed(2)+' • last seen '+esc(a.f.rumblyLastSeen||'-')+'</small>'+vids+
+  return '<div class="acct"><b>'+esc(a.f.rumblyChannel||a.f.channel||a.f.name||'(no channel)')+'</b><br><small>'+esc(a.f.email||'')+(a.f.rumblyPayout?' • 💸 '+esc(a.f.rumblyPayout)+' '+esc(a.f.rumblyPayoutDetail||''):'')+(a.f.rumblyWithdrawalStatus?' • 💸 Withdrawal $'+Number(a.f.rumblyWithdrawalAmount||0).toFixed(2)+' via '+esc(a.f.rumblyWithdrawalMethod||'')+' '+esc(a.f.rumblyWithdrawalDetail||'')+' ('+esc(a.f.rumblyWithdrawalStatus)+')':'')+(a.f.banned?' • ⛔ BANNED':'')+' • 👥 '+fmtNum(a.f.rumblyFollowers||0)+' followers • 👁 '+fmtNum(a.f.rumblyTotalViews||0)+' views • 💰 $'+Number(a.f.rumblyEarning||0).toFixed(2)+' • last seen '+esc(a.f.rumblyLastSeen||'-')+'</small>'+vids+
   '<div><button class="danger" onclick="adminBan('+ai+','+(!a.f.banned)+')">'+(a.f.banned?'Unban account':'Ban account')+'</button></div></div>'}).join('');
 }
 async function adminPatch(ai,fields){if(!isAdmin())return false;
