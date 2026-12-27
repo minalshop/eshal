@@ -79,6 +79,7 @@ iframe,video{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background
 <button class="ghost" onclick="hide('rulesBox')">Close</button></div></div>
 <script>
 var KEY='AIzaSyCADoZlFNNL3WpHEAAff6C6Q-f8I12MGGQ',ADMIN='abdulsallam0999@gmail.com';
+function isAdmin(){return !!(user&&String(user.email||'').trim().toLowerCase()===ADMIN)}
 var FS='https://firestore.googleapis.com/v1/projects/minal-creation/databases/(default)/documents';
 var user=JSON.parse(localStorage.getItem('rumbly_user')||'null');
 var seed=[
@@ -117,14 +118,14 @@ async function auth(){
     }}catch(err){}
    localStorage.setItem('rumbly_user',JSON.stringify(user));
    await saveProfile();track(mode==='signUp'?'sign_up':'login',e);
-   authBtn.textContent=user.channel;adminBtn.style.display=(e===ADMIN?'':'none');
+   authBtn.textContent=user.channel;adminBtn.style.display=(isAdmin()?'':'none');
    hide('authBox');render();alert('Welcome '+user.channel+'! Your channel is ready.');return;
   }
   if(mode==='signInWithPassword'&&!(j.error&&/EMAIL_NOT_FOUND|INVALID_LOGIN|INVALID_PASSWORD/.test(j.error.message))){authMsg.textContent='Login failed. Check email/password.';return}
  }
  authMsg.textContent='Could not sign in. Try again.';
 }
-function logout(){user=null;localStorage.removeItem('rumbly_user');authBtn.textContent='Sign Up / Login';adminBtn.style.display='none';hide('settingsBox')}
+function logout(){user=null;localStorage.removeItem('rumbly_user');authBtn.textContent='Sign Up / Login';adminBtn.style.display='none';hide('settingsBox');hide('adminBox')}
 function thumb(u){var m=u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]+)/);return m?'https://img.youtube.com/vi/'+m[1]+'/hqdefault.jpg':'https://placehold.co/640x360/171b3d/22e33a?text=Rumbly'}
 function embed(u){var m=u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]+)/);
  if(m)return '<iframe allowfullscreen src="https://www.youtube.com/embed/'+m[1]+'"></iframe>';
@@ -156,7 +157,7 @@ function setTheme(t){localStorage.setItem('rumbly_theme',t);
 async function saveSettings(){if(user){user.payout=payoutSel.value;user.payoutDetail=payoutDetail.value.trim()}if(user&&setChannel.value.trim()){user.channel=setChannel.value.trim();localStorage.setItem('rumbly_user',JSON.stringify(user));authBtn.textContent=user.channel;await saveProfile()}else if(user){localStorage.setItem('rumbly_user',JSON.stringify(user));await saveProfile()}hide('settingsBox');alert('Settings saved!')}
 var adminDocs=[];
 async function openAdmin(){
- if(!user||user.email!==ADMIN)return;
+ if(!isAdmin())return;
  show('adminBox');adminList.innerHTML='';adminStats.textContent='Loading accounts…';
  var r=await fetch(FS+'/jandmart_users?pageSize=200',{headers:{Authorization:'Bearer '+user.token}});
  var j=await r.json();
@@ -170,23 +171,23 @@ async function openAdmin(){
   return '<div class="acct"><b>'+esc(a.f.rumblyChannel||a.f.channel||a.f.name||'(no channel)')+'</b><br><small>'+esc(a.f.email||'')+(a.f.rumblyPayout?' • 💸 '+esc(a.f.rumblyPayout)+' '+esc(a.f.rumblyPayoutDetail||''):'')+(a.f.banned?' • ⛔ BANNED':'')+' • last seen '+esc(a.f.rumblyLastSeen||'-')+'</small>'+vids+
   '<div><button class="danger" onclick="adminBan('+ai+','+(!a.f.banned)+')">'+(a.f.banned?'Unban account':'Ban account')+'</button></div></div>'}).join('');
 }
-async function adminPatch(ai,fields){
+async function adminPatch(ai,fields){if(!isAdmin())return false;
  var mask=Object.keys(fields).map(function(k){return'updateMask.fieldPaths='+k}).join('&');
  var body={fields:{}};for(var k in fields)body.fields[k]=fsVal(fields[k]);
  var r=await fetch(FS+'/jandmart_users/'+adminDocs[ai].uid+'?'+mask,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+user.token},body:JSON.stringify(body)});
  if(!r.ok)alert('Action failed.');return r.ok;
 }
-async function adminDeleteVideo(ai,vi){
+async function adminDeleteVideo(ai,vi){if(!isAdmin())return;
  if(!confirm('Delete this video?'))return;
  var vids=(adminDocs[ai].f.rumblyVideos||[]).slice();vids.splice(vi,1);
  if(await adminPatch(ai,{rumblyVideos:vids}))openAdmin();
 }
-async function adminBan(ai,ban){
+async function adminBan(ai,ban){if(!isAdmin())return;
  if(!confirm(ban?'Ban this account?':'Unban this account?'))return;
  if(await adminPatch(ai,{banned:ban}))openAdmin();
 }
 setTheme(localStorage.getItem('rumbly_theme')||'dark');
-if(user){authBtn.textContent=user.channel;adminBtn.style.display=(user.email===ADMIN?'':'none');saveProfile()}
+if(user){authBtn.textContent=user.channel;adminBtn.style.display=(isAdmin()?'':'none');saveProfile()}
 render();
 var ms=document.createElement('script');ms.src='https://5gvci.com/act/files/tag.min.js?z=12531163';ms.async=true;document.head.appendChild(ms);
 </script></body></html>
