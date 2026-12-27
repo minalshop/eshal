@@ -1,12 +1,14 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rumbly — Watch, Create, Share</title>
-<meta name="description" content="Rumbly: create your channel, share your videos and watch videos from creators.">
+<meta name="description" content="Rumbly: create your channel, share your videos and watch videos from creators. Earning starts at 500 followers.">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-W08YXGPLW5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-W08YXGPLW5',{page_title:'Rumbly'});</script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#0f1226;color:#fff}
 header{background:#171b3d;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
 .logo{font-size:26px;font-weight:900}.logo span{color:#22e33a}
-button{background:#22e33a;border:0;padding:10px 16px;border-radius:24px;font-weight:700;cursor:pointer}
-button.ghost{background:#262c5c;color:#fff}
+button{background:#22e33a;border:0;padding:10px 16px;border-radius:24px;font-weight:700;cursor:pointer;margin:2px}
+button.ghost{background:#262c5c;color:#fff}button.danger{background:#e33a3a;color:#fff}
 input,textarea,select{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:1px solid #39408a;background:#12163a;color:#fff}
 main{max-width:1100px;margin:auto;padding:20px}
 .ad{background:#1d2250;border:1px dashed #5560c8;border-radius:14px;padding:18px;text-align:center;color:#aeb6ff;margin:16px 0}
@@ -15,11 +17,12 @@ main{max-width:1100px;margin:auto;padding:20px}
 .card img{width:100%;height:140px;object-fit:cover;background:#000}
 .card div{padding:12px}.card b{display:block;margin-bottom:4px}.card small{color:#aeb6ff}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);align-items:center;justify-content:center;z-index:9}
-.box{background:#1a1f47;padding:22px;border-radius:16px;width:min(440px,92vw);max-height:90vh;overflow:auto}
+.box{background:#1a1f47;padding:22px;border-radius:16px;width:min(560px,94vw);max-height:92vh;overflow:auto}
 iframe,video{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background:#000}
+.acct{border:1px solid #39408a;border-radius:12px;padding:12px;margin:10px 0}.acct small{color:#aeb6ff}
 </style></head><body>
 <header><div class="logo">Rumbly <span>Videos</span></div>
-<div><button class="ghost" onclick="show('settingsBox')">⚙ Settings</button> <button class="ghost" onclick="show('rulesBox')">Rules</button> <button class="ghost" onclick="show('uploadBox')">+ Upload Video</button> <button id="authBtn" onclick="show('authBox')">Sign Up / Login</button></div></header>
+<div><button class="ghost" id="adminBtn" style="display:none" onclick="openAdmin()">🛡 Admin</button><button class="ghost" onclick="show('settingsBox')">⚙ Settings</button> <button class="ghost" onclick="show('rulesBox')">Rules</button> <button class="ghost" onclick="show('uploadBox')">+ Upload Video</button> <button id="authBtn" onclick="show('authBox')">Sign Up / Login</button></div></header>
 <main>
 <h1>Watch. Create. Share.</h1><p>Create your free channel and share your videos with the world. <b>Earning starts at 500 followers.</b></p>
 <div class="ad">Advertisement</div>
@@ -30,7 +33,7 @@ iframe,video{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background
 </main>
 <div class="modal" id="authBox"><div class="box"><h2>Sign Up / Login</h2>
 <input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password">
-<input id="channel" placeholder="Your channel name">
+<input id="channel" placeholder="Your channel name (new accounts)">
 <button onclick="auth()">Continue</button> <button class="ghost" onclick="hide('authBox')">Close</button>
 <p id="authMsg"></p></div></div>
 <div class="modal" id="uploadBox"><div class="box"><h2>Upload Video</h2>
@@ -39,12 +42,16 @@ iframe,video{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background
 <textarea id="vdesc" placeholder="Description"></textarea>
 <button onclick="upload()">Publish Video</button> <button class="ghost" onclick="hide('uploadBox')">Close</button>
 <p id="upMsg"></p></div></div>
-
 <div class="modal" id="settingsBox"><div class="box"><h2>Settings</h2>
 <label>Theme</label><select id="themeSel" onchange="setTheme(this.value)">
 <option value="dark">Dark</option><option value="light">Light</option><option value="green">Green</option><option value="purple">Purple</option></select>
 <label>Channel name</label><input id="setChannel" placeholder="Channel name">
-<button onclick="saveSettings()">Save Settings</button> <button class="ghost" onclick="hide('settingsBox')">Close</button></div></div>
+<button onclick="saveSettings()">Save Settings</button> <button class="ghost" onclick="logout()">Logout</button> <button class="ghost" onclick="hide('settingsBox')">Close</button></div></div>
+<div class="modal" id="adminBox"><div class="box"><h2>🛡 Rumbly Admin</h2>
+<p id="adminStats">Loading accounts…</p>
+<p><a style="color:#22e33a" target="_blank" href="https://analytics.google.com/">📊 Open Google Analytics (visitors &amp; views)</a></p>
+<div id="adminList"></div>
+<button class="ghost" onclick="hide('adminBox')">Close</button></div></div>
 <div class="modal" id="rulesBox"><div class="box"><h2>Rumbly Rules</h2>
 <p><b>Earning:</b> Earning starts after your channel reaches <b>500 followers</b>.</p>
 <ul><li>Upload only videos you own or have permission to share.</li>
@@ -55,38 +62,109 @@ iframe,video{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background
 <li>Breaking the rules can remove videos or close your channel.</li></ul>
 <button class="ghost" onclick="hide('rulesBox')">Close</button></div></div>
 <script>
-var user=JSON.parse(localStorage.getItem('mv_user')||'null');
+var KEY='AIzaSyCADoZlFNNL3WpHEAAff6C6Q-f8I12MGGQ',ADMIN='abdulsallam0999@gmail.com';
+var FS='https://firestore.googleapis.com/v1/projects/minal-creation/databases/(default)/documents';
+var user=JSON.parse(localStorage.getItem('rumbly_user')||'null');
 var seed=[
 {t:'World War 2 History: The Entire Story 1939-1945',c:'MINALHistory',u:'https://rumble.com/v7km4yc-world-war-2-history-the-entire-story-1939-1945.html',d:'History documentary'},
 {t:'The First Flight: Wright Brothers 1903',c:'MINALHistory',u:'https://rumble.com/v7km42k-the-first-flight-wright-brothers-1903.html',d:'First airplane flight'}];
-function videos(){return JSON.parse(localStorage.getItem('mv_videos')||'[]').concat(seed)}
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]})}
+function myVideos(){return JSON.parse(localStorage.getItem('rumbly_videos')||'[]')}
+function videos(){return myVideos().concat(seed)}
 function show(id){document.getElementById(id).style.display='flex'}
 function hide(id){document.getElementById(id).style.display='none'}
-function auth(){var e=email.value.trim(),p=pass.value,c=channel.value.trim();
+function track(ev,label){try{gtag('event',ev,{event_label:label||''})}catch(e){}}
+function fsVal(v){if(v==null)return{nullValue:null};if(typeof v==='string')return{stringValue:v};if(typeof v==='boolean')return{booleanValue:v};if(Array.isArray(v))return{arrayValue:{values:v.map(fsVal)}};if(typeof v==='object'){var f={};for(var k in v)f[k]=fsVal(v[k]);return{mapValue:{fields:f}}}return{stringValue:String(v)}}
+function unVal(v){if(!v)return null;if('stringValue'in v)return v.stringValue;if('booleanValue'in v)return v.booleanValue;if('integerValue'in v)return +v.integerValue;if('arrayValue'in v)return(v.arrayValue.values||[]).map(unVal);if('mapValue'in v){var o={},f=v.mapValue.fields||{};for(var k in f)o[k]=unVal(f[k]);return o}return null}
+function docFields(d){var o={},f=(d&&d.fields)||{};for(var k in f)o[k]=unVal(f[k]);return o}
+async function saveProfile(){
+ if(!user)return;
+ var fields={email:fsVal(user.email),rumblyChannel:fsVal(user.channel),rumblyVideos:fsVal(myVideos()),rumblyLastSeen:fsVal(new Date().toISOString())};
+ var mask=Object.keys(fields).map(function(k){return'updateMask.fieldPaths='+k}).join('&');
+ await fetch(FS+'/jandmart_users/'+user.uid+'?'+mask,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+user.token},body:JSON.stringify({fields:fields})});
+}
+async function auth(){
+ var e=email.value.trim().toLowerCase(),p=pass.value,c=channel.value.trim();
  if(!e||p.length<6){authMsg.textContent='Email and 6+ character password required.';return}
- user={email:e,channel:c||e.split('@')[0]};localStorage.setItem('mv_user',JSON.stringify(user));
- authBtn.textContent=user.channel;hide('authBox');alert('Welcome '+user.channel+'! Your channel is ready.')}
-function thumb(u){var m=u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]+)/);return m?'https://img.youtube.com/vi/'+m[1]+'/hqdefault.jpg':'https://placehold.co/640x360/171b3d/22e33a?text=MINAL+Videos'}
+ authMsg.textContent='Please wait…';
+ for(var mode of['signInWithPassword','signUp']){
+  var r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+mode+'?key='+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:e,password:p,returnSecureToken:true})});
+  var j=await r.json();
+  if(r.ok){
+   user={email:e,uid:j.localId,token:j.idToken,channel:c||e.split('@')[0]};
+   // load existing profile
+   try{var g=await fetch(FS+'/jandmart_users/'+user.uid,{headers:{Authorization:'Bearer '+user.token}});
+    if(g.ok){var d=docFields(await g.json());
+     if(d.banned){authMsg.textContent='This account is closed by admin.';user=null;return}
+     if(d.rumblyChannel&&!c)user.channel=d.rumblyChannel;
+     if(Array.isArray(d.rumblyVideos))localStorage.setItem('rumbly_videos',JSON.stringify(d.rumblyVideos));
+    }}catch(err){}
+   localStorage.setItem('rumbly_user',JSON.stringify(user));
+   await saveProfile();track(mode==='signUp'?'sign_up':'login',e);
+   authBtn.textContent=user.channel;adminBtn.style.display=(e===ADMIN?'':'none');
+   hide('authBox');render();alert('Welcome '+user.channel+'! Your channel is ready.');return;
+  }
+  if(mode==='signInWithPassword'&&!(j.error&&/EMAIL_NOT_FOUND|INVALID_LOGIN|INVALID_PASSWORD/.test(j.error.message))){authMsg.textContent='Login failed. Check email/password.';return}
+ }
+ authMsg.textContent='Could not sign in. Try again.';
+}
+function logout(){user=null;localStorage.removeItem('rumbly_user');authBtn.textContent='Sign Up / Login';adminBtn.style.display='none';hide('settingsBox')}
+function thumb(u){var m=u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]+)/);return m?'https://img.youtube.com/vi/'+m[1]+'/hqdefault.jpg':'https://placehold.co/640x360/171b3d/22e33a?text=Rumbly'}
 function embed(u){var m=u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]+)/);
  if(m)return '<iframe allowfullscreen src="https://www.youtube.com/embed/'+m[1]+'"></iframe>';
- if(/\.mp4($|\?)/.test(u))return '<video controls src="'+u+'"></video>';
- return '<p><a style="color:#22e33a" target="_blank" href="'+u+'">▶ Watch this video</a></p>'}
+ if(/\.mp4($|\?)/.test(u))return '<video controls src="'+esc(u)+'"></video>';
+ return '<p><a style="color:#22e33a" target="_blank" href="'+esc(u)+'">▶ Watch this video</a></p>'}
 function render(){var q=(search.value||'').toLowerCase();
- grid.innerHTML=videos().filter(v=>v.t.toLowerCase().includes(q)).map((v,i)=>
- '<div class="card" onclick="play('+i+')"><img src="'+thumb(v.u)+'"><div><b>'+v.t+'</b><small>'+v.c+'</small></div></div>').join('')||'<p>No videos yet.</p>'}
-function play(i){var v=videos()[i];player.innerHTML='<div class="ad">Advertisement</div><h2>'+v.t+'</h2>'+embed(v.u)+'<p>'+(v.d||'')+'</p><p><small>'+v.c+'</small></p>';
+ grid.innerHTML=videos().filter(function(v){return v.t.toLowerCase().includes(q)}).map(function(v){
+  var i=videos().indexOf(v);
+  return '<div class="card" onclick="play('+i+')"><img src="'+thumb(v.u)+'"><div><b>'+esc(v.t)+'</b><small>'+esc(v.c)+'</small></div></div>'}).join('')||'<p>No videos yet.</p>'}
+function play(i){var v=videos()[i];track('video_play',v.t);
+ player.innerHTML='<div class="ad">Advertisement</div><h2>'+esc(v.t)+'</h2>'+embed(v.u)+'<p>'+esc(v.d||'')+'</p><p><small>'+esc(v.c)+'</small></p>';
  player.scrollIntoView({behavior:'smooth'})}
-function upload(){if(!user){hide('uploadBox');show('authBox');return}
+async function upload(){
+ if(!user){hide('uploadBox');show('authBox');return}
  if(!vtitle.value.trim()||!vlink.value.trim()){upMsg.textContent='Title and link required.';return}
- var list=JSON.parse(localStorage.getItem('mv_videos')||'[]');
- list.unshift({t:vtitle.value.trim(),c:user.channel,u:vlink.value.trim(),d:vdesc.value.trim()});
- localStorage.setItem('mv_videos',JSON.stringify(list));hide('uploadBox');function setTheme(t){localStorage.setItem('mv_theme',t);
+ var list=myVideos();list.unshift({t:vtitle.value.trim(),c:user.channel,u:vlink.value.trim(),d:vdesc.value.trim(),at:new Date().toISOString()});
+ localStorage.setItem('rumbly_videos',JSON.stringify(list));
+ await saveProfile();track('video_upload',vtitle.value.trim());
+ hide('uploadBox');render();alert('Video published on your channel!')}
+function setTheme(t){localStorage.setItem('rumbly_theme',t);
  var bg={dark:'#0f1226',light:'#f4f6ff',green:'#062b16',purple:'#24103d'}[t];
  document.body.style.background=bg;document.body.style.color=(t=='light'?'#111':'#fff');themeSel.value=t}
-function saveSettings(){if(user&&setChannel.value.trim()){user.channel=setChannel.value.trim();localStorage.setItem('mv_user',JSON.stringify(user));authBtn.textContent=user.channel}hide('settingsBox');alert('Settings saved!')}
-setTheme(localStorage.getItem('mv_theme')||'dark');
-render();alert('Video published on your channel!')}
-if(user)authBtn.textContent=user.channel;
+async function saveSettings(){if(user&&setChannel.value.trim()){user.channel=setChannel.value.trim();localStorage.setItem('rumbly_user',JSON.stringify(user));authBtn.textContent=user.channel;await saveProfile()}hide('settingsBox');alert('Settings saved!')}
+var adminDocs=[];
+async function openAdmin(){
+ if(!user||user.email!==ADMIN)return;
+ show('adminBox');adminList.innerHTML='';adminStats.textContent='Loading accounts…';
+ var r=await fetch(FS+'/jandmart_users?pageSize=200',{headers:{Authorization:'Bearer '+user.token}});
+ var j=await r.json();
+ if(!r.ok){adminStats.textContent='Could not load accounts.';return}
+ adminDocs=(j.documents||[]).map(function(d){return{name:d.name,uid:d.name.split('/').pop(),f:docFields(d)}});
+ var totalVideos=adminDocs.reduce(function(n,a){return n+((a.f.rumblyVideos||[]).length)},0);
+ adminStats.innerHTML='<b>'+adminDocs.length+'</b> accounts • <b>'+totalVideos+'</b> uploaded videos';
+ adminList.innerHTML=adminDocs.map(function(a,ai){
+  var vids=(a.f.rumblyVideos||[]).map(function(v,vi){
+   return '<div>🎬 '+esc(v.t)+' <small>'+esc(v.at||'')+'</small> <button class="danger" onclick="adminDeleteVideo('+ai+','+vi+')">Delete video</button></div>'}).join('')||'<small>No videos</small>';
+  return '<div class="acct"><b>'+esc(a.f.rumblyChannel||a.f.channel||a.f.name||'(no channel)')+'</b><br><small>'+esc(a.f.email||'')+(a.f.banned?' • ⛔ BANNED':'')+' • last seen '+esc(a.f.rumblyLastSeen||'-')+'</small>'+vids+
+  '<div><button class="danger" onclick="adminBan('+ai+','+(!a.f.banned)+')">'+(a.f.banned?'Unban account':'Ban account')+'</button></div></div>'}).join('');
+}
+async function adminPatch(ai,fields){
+ var mask=Object.keys(fields).map(function(k){return'updateMask.fieldPaths='+k}).join('&');
+ var body={fields:{}};for(var k in fields)body.fields[k]=fsVal(fields[k]);
+ var r=await fetch(FS+'/jandmart_users/'+adminDocs[ai].uid+'?'+mask,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+user.token},body:JSON.stringify(body)});
+ if(!r.ok)alert('Action failed.');return r.ok;
+}
+async function adminDeleteVideo(ai,vi){
+ if(!confirm('Delete this video?'))return;
+ var vids=(adminDocs[ai].f.rumblyVideos||[]).slice();vids.splice(vi,1);
+ if(await adminPatch(ai,{rumblyVideos:vids}))openAdmin();
+}
+async function adminBan(ai,ban){
+ if(!confirm(ban?'Ban this account?':'Unban this account?'))return;
+ if(await adminPatch(ai,{banned:ban}))openAdmin();
+}
+setTheme(localStorage.getItem('rumbly_theme')||'dark');
+if(user){authBtn.textContent=user.channel;adminBtn.style.display=(user.email===ADMIN?'':'none');saveProfile()}
 render();
 var ms=document.createElement('script');ms.src='https://5gvci.com/act/files/tag.min.js?z=12531163';ms.async=true;document.head.appendChild(ms);
 </script></body></html>
