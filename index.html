@@ -81,8 +81,13 @@ iframe,video{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background
 <div class="modal" id="liveBox"><div class="box"><h2>🔴 Live Streaming</h2>
 <p>Live streaming turns <b>ON</b> after your channel reaches <b>200 followers</b>.</p>
 <p>The first time, you must stream live for <b>5 hours</b>. After completing your first 5-hour live stream, <b>all live streaming options will be turned ON</b> for your channel.</p>
+<p id="liveStats"></p>
 <p id="liveMsg"></p>
-<button onclick="startLive()">🔴 Go Live</button> <button class="ghost" onclick="hide('liveBox')">Close</button></div></div>
+<div id="liveOptions" style="display:none"><h3>Live Options</h3>
+<label><input type="checkbox" checked style="width:auto"> Live chat</label><br>
+<label><input type="checkbox" checked style="width:auto"> Comments</label><br>
+<label><input type="checkbox" style="width:auto"> Subscribers-only chat</label></div>
+<button id="goLiveBtn" onclick="startLive()" disabled style="opacity:.45">🔒 Go Live (200 followers needed)</button> <button class="ghost" onclick="hide('liveBox')">Close</button></div></div>
 <div class="modal" id="rulesBox"><div class="box"><h2>Rumbly Rules</h2>
 <p><b>Earning:</b> Earning starts after your channel reaches <b>500 followers</b>.</p>
 <p><b>Live Streaming:</b> Live streaming turns ON after your channel reaches <b>200 followers</b>. The first time, you must stream live for <b>5 hours</b> — after that, all live streaming options will be turned ON for your channel.</p>
@@ -113,7 +118,7 @@ function unVal(v){if(!v)return null;if('stringValue'in v)return v.stringValue;if
 function docFields(d){var o={},f=(d&&d.fields)||{};for(var k in f)o[k]=unVal(f[k]);return o}
 async function saveProfile(){
  if(!user)return;
- var fields={email:fsVal(user.email),rumblyChannel:fsVal(user.channel),rumblyVideos:fsVal(myVideos()),rumblyLastSeen:fsVal(new Date().toISOString()),rumblyPayout:fsVal(user.payout||''),rumblyPayoutDetail:fsVal(user.payoutDetail||'')};
+ var fields={email:fsVal(user.email),rumblyChannel:fsVal(user.channel),rumblyVideos:fsVal(myVideos()),rumblyLastSeen:fsVal(new Date().toISOString()),rumblyPayout:fsVal(user.payout||''),rumblyPayoutDetail:fsVal(user.payoutDetail||''),rumblyFollowers:fsVal(user.followers||0),rumblyLiveHours:fsVal(user.liveHours||0)};
  var mask=Object.keys(fields).map(function(k){return'updateMask.fieldPaths='+k}).join('&');
  await fetch(FS+'/jandmart_users/'+user.uid+'?'+mask,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+user.token},body:JSON.stringify({fields:fields})});
 }
@@ -130,7 +135,7 @@ async function auth(){
    try{var g=await fetch(FS+'/jandmart_users/'+user.uid,{headers:{Authorization:'Bearer '+user.token}});
     if(g.ok){var d=docFields(await g.json());
      if(d.banned){authMsg.textContent='This account is closed by admin.';user=null;return}
-     if(d.rumblyChannel&&!c)user.channel=d.rumblyChannel;
+     if(d.rumblyChannel&&!c)user.channel=d.rumblyChannel;user.followers=Number(d.rumblyFollowers||0);user.liveHours=Number(d.rumblyLiveHours||0);
      if(Array.isArray(d.rumblyVideos))localStorage.setItem('rumbly_videos',JSON.stringify(d.rumblyVideos));
     }}catch(err){}
    localStorage.setItem('rumbly_user',JSON.stringify(user));
@@ -148,8 +153,14 @@ function embed(u){var m=u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]+)
  if(m)return '<iframe allowfullscreen src="https://www.youtube.com/embed/'+m[1]+'"></iframe>';
  if(/\.mp4($|\?)/.test(u))return '<video controls src="'+esc(u)+'"></video>';
  return '<p><a style="color:#22e33a" target="_blank" href="'+esc(u)+'">▶ Watch this video</a></p>'}
-function openLive(){show('liveBox');liveMsg.textContent=user?'Your channel: '+user.channel+'. Live streaming unlocks at 200 followers. First live stream must be 5 hours, then all options turn ON.':'Please sign up / login first. Live streaming unlocks at 200 followers.'}
-function startLive(){if(!user){hide('liveBox');show('authBox');return}liveMsg.textContent='🔒 Live streaming is locked for your channel right now. It turns ON at 200 followers. Your first live stream must run for 5 hours, after that all live options will be turned ON.'}
+function liveGate(){var f=user?Number(user.followers||0):0;var h=user?Number(user.liveHours||0):0;return{followers:f,hours:h,canLive:!!user&&f>=200,optionsOn:!!user&&h>=5}}
+function refreshLiveGate(){var g=liveGate();liveStats.innerHTML=user?('Your channel: <b>'+esc(user.channel)+'</b> • Followers: <b>'+g.followers+' / 200</b> • Live hours completed: <b>'+g.hours+' / 5</b>'):'Please sign up / login first.';
+ goLiveBtn.disabled=!g.canLive;goLiveBtn.style.opacity=g.canLive?'1':'.45';
+ goLiveBtn.textContent=g.canLive?'🔴 Go Live':'🔒 Go Live (200 followers needed)';
+ liveOptions.style.display=g.optionsOn?'block':'none';
+ liveMsg.textContent=!user?'Live streaming unlocks at 200 followers.':(!g.canLive?'🔒 Live is OFF for your channel. It will turn ON only after 200 followers.':(!g.optionsOn?'✅ Live is ON. Complete your first 5-hour live stream — live options will show only after 5 hours.':'✅ All live options are ON.'))}
+function openLive(){show('liveBox');refreshLiveGate()}
+function startLive(){if(!user){hide('liveBox');show('authBox');return}var g=liveGate();if(!g.canLive){refreshLiveGate();return}liveMsg.textContent='🔴 Your live stream can start now. '+(g.optionsOn?'All live options are ON.':'Live options will show only after you complete 5 live hours.')}
 function toggleMenu(){var d=document.getElementById('drawer');var o=document.getElementById('drawerOverlay');var open=d.classList.toggle('open');o.style.display=open?'block':'none'}
 function closeMenu(){document.getElementById('drawer').classList.remove('open');document.getElementById('drawerOverlay').style.display='none'}
 var loaderTimer=null,searchTimer=null;
